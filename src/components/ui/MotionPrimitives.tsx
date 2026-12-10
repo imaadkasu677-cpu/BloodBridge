@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
+const CLINICAL_EASE = [0.22, 1, 0.36, 1] as const;
+
 export function AnimatedPage({
   pageKey,
   children,
@@ -15,7 +17,7 @@ export function AnimatedPage({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -6 }}
-        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.22, ease: CLINICAL_EASE }}
       >
         {children}
       </motion.div>
@@ -26,23 +28,41 @@ export function AnimatedPage({
 export function StaggerGrid({
   children,
   className = '',
+  inView = false,
 }: {
   children: ReactNode;
   className?: string;
+  inView?: boolean;
 }) {
+  const variants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.05,
+      },
+    },
+  };
+
+  if (inView) {
+    return (
+      <motion.div
+        className={className}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+        variants={variants}
+      >
+        {children}
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       className={className}
       initial="hidden"
       animate="visible"
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: 0.045,
-          },
-        },
-      }}
+      variants={variants}
     >
       {children}
     </motion.div>
@@ -60,16 +80,51 @@ export function StaggerItem({
     <motion.div
       className={className}
       variants={{
-        hidden: { opacity: 0, y: 12 },
+        hidden: { opacity: 0, y: 14 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 0.28, ease: CLINICAL_EASE },
         },
       }}
     >
       {children}
     </motion.div>
+  );
+}
+
+export function FadeInView({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.35, delay, ease: CLINICAL_EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function PulseBeacon({ className = 'bg-red-700' }: { className?: string }) {
+  return (
+    <span className="relative flex h-2 w-2" aria-hidden="true">
+      <motion.span
+        animate={{ scale: [1, 1.9, 1], opacity: [0.75, 0, 0.75] }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+        className={`absolute inline-flex h-full w-full rounded-full ${className}`}
+      />
+      <span className={`relative inline-flex h-2 w-2 rounded-full ${className}`} />
+    </span>
   );
 }
 

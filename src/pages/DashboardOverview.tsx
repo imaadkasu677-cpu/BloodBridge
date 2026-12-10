@@ -34,9 +34,13 @@ export function DashboardOverview({
   onNavigate,
   onOpenSchemaAudit,
 }: DashboardOverviewProps) {
-  const [selectedBankId, setSelectedBankId] = useState<string>(
-    db.bloodBanks[0] ? String(db.bloodBanks[0].bank_id) : '',
-  );
+  const [selectedBankId, setSelectedBankId] = useState<string>('');
+  const effectiveBankId =
+    selectedBankId && db.bloodBanks.some((b) => String(b.bank_id) === selectedBankId)
+      ? selectedBankId
+      : db.bloodBanks[0]
+        ? String(db.bloodBanks[0].bank_id)
+        : '';
 
   const totalUnits = useMemo(
     () => db.bloodStock.reduce((sum, item) => sum + item.units_available, 0),
@@ -95,8 +99,8 @@ export function DashboardOverview({
   }, [stockByGroup]);
 
   const selectedBankStock = useMemo(
-    () => db.bloodStock.filter((s) => String(s.bank_id) === selectedBankId),
-    [db.bloodStock, selectedBankId],
+    () => db.bloodStock.filter((s) => String(s.bank_id) === effectiveBankId),
+    [db.bloodStock, effectiveBankId],
   );
 
   const recentActivity = useMemo(() => {
@@ -334,15 +338,20 @@ export function DashboardOverview({
           </label>
           <select
             id="dashboard-bank-select"
-            value={selectedBankId}
+            value={effectiveBankId}
             onChange={(e) => setSelectedBankId(e.target.value)}
-            className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800"
+            disabled={db.bloodBanks.length === 0}
+            className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 disabled:bg-slate-100 disabled:text-slate-400"
           >
-            {db.bloodBanks.map((bank) => (
-              <option key={bank.bank_id} value={bank.bank_id}>
-                #{bank.bank_id} — {bank.bank_name} ({bank.city})
-              </option>
-            ))}
+            {db.bloodBanks.length === 0 ? (
+              <option value="">No blood banks available</option>
+            ) : (
+              db.bloodBanks.map((bank) => (
+                <option key={bank.bank_id} value={bank.bank_id}>
+                  #{bank.bank_id} — {bank.bank_name} ({bank.city})
+                </option>
+              ))
+            )}
           </select>
 
           <div className="mt-4 space-y-2.5">
@@ -399,31 +408,37 @@ export function DashboardOverview({
           </div>
 
           <div className="mt-4 divide-y divide-slate-100">
-            {[...pendingRequests]
-              .sort((a, b) => (a.priority === b.priority ? 0 : a.priority === 'High' ? -1 : 1))
-              .map((req) => {
-                const recipient = db.recipients.find((r) => r.recipient_id === req.recipient_id);
-                const hospital = db.hospitals.find((h) => h.hospital_id === req.hospital_id);
-                return (
-                  <div key={req.request_id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-slate-900">
-                          #{req.request_id} • {recipient?.name ?? `Recipient #${req.recipient_id}`}
-                        </span>
-                        <BloodGroupBadge group={req.blood_group} />
+            {pendingRequests.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                No pending blood requests found.
+              </p>
+            ) : (
+              [...pendingRequests]
+                .sort((a, b) => (a.priority === b.priority ? 0 : a.priority === 'High' ? -1 : 1))
+                .map((req) => {
+                  const recipient = db.recipients.find((r) => r.recipient_id === req.recipient_id);
+                  const hospital = db.hospitals.find((h) => h.hospital_id === req.hospital_id);
+                  return (
+                    <div key={req.request_id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-slate-900">
+                            #{req.request_id} • {recipient?.name ?? `Recipient #${req.recipient_id}`}
+                          </span>
+                          <BloodGroupBadge group={req.blood_group} />
+                        </div>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                          Hospital #{req.hospital_id} ({hospital?.city ?? 'Unknown'}) • Date {req.request_date}
+                        </p>
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-slate-500">
-                        Hospital #{req.hospital_id} ({hospital?.city ?? 'Unknown'}) • Date {req.request_date}
-                      </p>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <StatusBadge value={req.priority} />
+                        <StatusBadge value={req.request_status} />
+                      </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <StatusBadge value={req.priority} />
-                      <StatusBadge value={req.request_status} />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+            )}
           </div>
         </section>
 
@@ -442,22 +457,28 @@ export function DashboardOverview({
           </div>
 
           <div className="mt-4 divide-y divide-slate-100">
-            {recentActivity.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigate(item.section)}
-                className="flex w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-slate-50"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-slate-900">{item.title}</p>
-                  <p className="truncate text-[11px] text-slate-500">
-                    {item.date} • {item.subtitle}
-                  </p>
-                </div>
-                <StatusBadge value={item.status} />
-              </button>
-            ))}
+            {recentActivity.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                No recent donations, transactions, or appointments recorded yet.
+              </p>
+            ) : (
+              recentActivity.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.section)}
+                  className="flex w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-slate-50"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-slate-900">{item.title}</p>
+                    <p className="truncate text-[11px] text-slate-500">
+                      {item.date} • {item.subtitle}
+                    </p>
+                  </div>
+                  <StatusBadge value={item.status} />
+                </button>
+              ))
+            )}
           </div>
         </section>
       </div>

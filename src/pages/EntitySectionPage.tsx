@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Plus, Search, X } from 'lucide-react';
 import { EntityDetailDrawer, type EntitySectionId } from '../components/EntityDetailDrawer';
 import { EntityFormModal } from '../components/EntityFormModal';
@@ -187,8 +188,10 @@ export function EntitySectionPage({
             </p>
           </div>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => {
               setEditingRecord(null);
               setFormOpen(true);
@@ -197,7 +200,7 @@ export function EntitySectionPage({
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {meta.createLabel}
-          </button>
+          </motion.button>
         </div>
 
         {/* Search & Relationship Filters */}
@@ -269,6 +272,12 @@ export function EntitySectionPage({
         loading={loading}
         error={error}
         onRetry={onRefresh}
+        emptyTitle={meta.rows.length === 0 ? `No ${meta.title.toLowerCase()} yet` : undefined}
+        emptyDescription={
+          meta.rows.length === 0
+            ? `No records are currently stored. Click "${meta.createLabel}" to add the first record.`
+            : undefined
+        }
         onClearFilters={
           hasActiveFilters
             ? () => {
