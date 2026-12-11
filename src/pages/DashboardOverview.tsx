@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { BloodGroupBadge, StatusBadge } from '../components/ui/Badge';
 import { AnimatedNumber, StaggerGrid, StaggerItem } from '../components/ui/MotionPrimitives';
+import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { BLOOD_GROUPS, type EntityDatabase, type SectionId } from '../types/schema';
 
 interface DashboardOverviewProps {
@@ -156,15 +157,15 @@ export function DashboardOverview({
     return (
       <div
         role="alert"
-        className="flex flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50/70 px-6 py-12 text-center"
+        className="flex flex-col items-center justify-center rounded-xl border border-[#D94F70]/40 bg-[#8B1E3F]/20 px-6 py-12 text-center"
       >
-        <AlertCircle className="h-8 w-8 text-red-700" />
-        <h2 className="mt-3 text-base font-semibold text-red-900">Dashboard data failed to load</h2>
-        <p className="mt-1 max-w-md text-xs text-red-800">{error}</p>
+        <AlertCircle className="h-8 w-8 text-[#D94F70]" />
+        <h2 className="mt-3 text-base font-semibold text-[#F5E9ED]">Dashboard data failed to load</h2>
+        <p className="mt-1 max-w-md text-xs text-[#B8AAB0]">{error}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 rounded-lg bg-red-700 px-4 py-2 text-xs font-medium text-white hover:bg-red-800"
+          className="mt-4 rounded-lg bg-gradient-to-r from-[#8B1E3F] to-[#D94F70] px-4 py-2 text-xs font-medium text-[#F5E9ED] shadow-md shadow-[#8B1E3F]/30 hover:opacity-90"
         >
           Retry
         </button>
@@ -176,7 +177,7 @@ export function DashboardOverview({
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white p-5" />
+          <div key={i} className="h-28 animate-pulse rounded-xl border border-white/10 bg-[#242027] p-5" />
         ))}
       </div>
     );
@@ -235,24 +236,26 @@ export function DashboardOverview({
           const Icon = kpi.icon;
           return (
             <StaggerItem key={kpi.label}>
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                transition={{ duration: 0.15 }}
-                onClick={() => onNavigate(kpi.section)}
-                className="flex w-full items-start justify-between rounded-xl border border-slate-200 bg-white p-5 text-left shadow-xs transition-colors hover:border-red-200"
-              >
-                <div>
-                  <p className="text-xs font-medium text-slate-500">{kpi.label}</p>
-                  <p className="mt-1.5 text-2xl font-bold text-slate-900">
-                    <AnimatedNumber value={kpi.value} />
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">{kpi.detail}</p>
-                </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-red-100 bg-red-50 text-red-700">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-              </motion.button>
+              <SpotlightCard className="rounded-xl">
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.15 }}
+                  onClick={() => onNavigate(kpi.section)}
+                  className="flex w-full items-start justify-between p-5 text-left"
+                >
+                  <div>
+                    <p className="text-xs font-medium text-[#B8AAB0]">{kpi.label}</p>
+                    <p className="mt-1.5 text-2xl font-bold text-[#F5E9ED]">
+                      <AnimatedNumber value={kpi.value} />
+                    </p>
+                    <p className="mt-1 text-xs text-[#B8AAB0]">{kpi.detail}</p>
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#D94F70]/30 bg-[#8B1E3F]/25 text-[#D94F70]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                </motion.button>
+              </SpotlightCard>
             </StaggerItem>
           );
         })}
@@ -262,21 +265,21 @@ export function DashboardOverview({
       <div className="grid gap-6 lg:grid-cols-3">
         <section
           aria-labelledby="stock-matrix-heading"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2"
+          className="rounded-xl border border-white/10 bg-[#242027] p-5 shadow-lg shadow-black/25 lg:col-span-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 id="stock-matrix-heading" className="text-sm font-semibold text-slate-900">
+              <h2 id="stock-matrix-heading" className="text-sm font-semibold text-[#F5E9ED]">
                 Stock Levels by Blood Group
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#B8AAB0]">
                 Recorded units across all banks (select a group to filter inventory)
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('blood-stock')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#D94F70] hover:text-[#F5E9ED]"
             >
               View full inventory
               <ArrowRight className="h-3.5 w-3.5" />
@@ -292,23 +295,23 @@ export function DashboardOverview({
                   key={group}
                   type="button"
                   onClick={() => onNavigate('blood-stock', { bloodGroup: group })}
-                  className="rounded-lg border border-slate-200/90 bg-slate-50/60 p-3 text-left transition-colors hover:border-red-200 hover:bg-red-50/30"
+                  className="rounded-lg border border-white/10 bg-[#18181D] p-3 text-left transition-colors hover:border-[#D94F70]/45 hover:bg-[#8B1E3F]/15"
                 >
                   <div className="flex items-center justify-between">
                     <BloodGroupBadge group={group} />
-                    <span className="text-sm font-bold text-slate-900 tabular-nums">
+                    <span className="text-sm font-bold text-[#F5E9ED] tabular-nums">
                       {data.units} units
                     </span>
                   </div>
-                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#101014]">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${pct}%` }}
                       transition={{ duration: 0.5, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
-                      className="h-full rounded-full bg-red-700"
+                      className="h-full rounded-full bg-gradient-to-r from-[#8B1E3F] to-[#D94F70]"
                     />
                   </div>
-                  <p className="mt-1.5 truncate text-[11px] text-slate-500">
+                  <p className="mt-1.5 truncate text-[11px] text-[#B8AAB0]">
                     {data.batches} batch(es)
                     {data.components.length > 0 ? ` • ${data.components.join(', ')}` : ''}
                   </p>
@@ -321,16 +324,19 @@ export function DashboardOverview({
         {/* Bank Stock Lookup (GetAvailableStockByBank) */}
         <section
           aria-labelledby="bank-stock-heading"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="rounded-xl border border-white/10 bg-[#242027] p-5 shadow-lg shadow-black/25"
         >
           <div className="flex items-center gap-2">
-            <Warehouse className="h-4 w-4 text-red-700" aria-hidden="true" />
-            <h2 id="bank-stock-heading" className="text-sm font-semibold text-slate-900">
+            <Warehouse className="h-4 w-4 text-[#D94F70]" aria-hidden="true" />
+            <h2 id="bank-stock-heading" className="text-sm font-semibold text-[#F5E9ED]">
               Stock by Blood Bank
             </h2>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Mirrors <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px]">GetAvailableStockByBank</code>
+          <p className="mt-0.5 text-xs text-[#B8AAB0]">
+            Mirrors{' '}
+            <code className="rounded border border-white/10 bg-[#18181D] px-1 py-0.5 text-[11px] text-[#D94F70]">
+              GetAvailableStockByBank
+            </code>
           </p>
 
           <label htmlFor="dashboard-bank-select" className="sr-only">
@@ -341,7 +347,7 @@ export function DashboardOverview({
             value={effectiveBankId}
             onChange={(e) => setSelectedBankId(e.target.value)}
             disabled={db.bloodBanks.length === 0}
-            className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 disabled:bg-slate-100 disabled:text-slate-400"
+            className="mt-3 w-full rounded-lg border border-white/15 bg-[#18181D] px-3 py-2 text-xs font-medium text-[#F5E9ED] focus:border-[#D94F70] focus:outline-none disabled:bg-[#101014] disabled:text-[#B8AAB0]/50"
           >
             {db.bloodBanks.length === 0 ? (
               <option value="">No blood banks available</option>
@@ -356,25 +362,25 @@ export function DashboardOverview({
 
           <div className="mt-4 space-y-2.5">
             {selectedBankStock.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+              <p className="rounded-lg border border-dashed border-white/15 bg-[#18181D] p-4 text-center text-xs text-[#B8AAB0]">
                 No stock batches recorded for this blood bank.
               </p>
             ) : (
               selectedBankStock.map((s) => (
                 <div
                   key={s.stock_id}
-                  className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2.5"
+                  className="flex items-center justify-between rounded-lg border border-white/10 bg-[#18181D] px-3 py-2.5"
                 >
                   <div>
                     <div className="flex items-center gap-2">
                       <BloodGroupBadge group={s.blood_group} />
-                      <span className="text-xs font-medium text-slate-800">{s.component_type}</span>
+                      <span className="text-xs font-medium text-[#F5E9ED]">{s.component_type}</span>
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[11px] text-[#B8AAB0]">
                       Collected {s.collection_date} • Exp {s.expiry_date}
                     </p>
                   </div>
-                  <span className="text-sm font-bold text-slate-900 tabular-nums">
+                  <span className="text-sm font-bold text-[#F5E9ED] tabular-nums">
                     {s.units_available}
                   </span>
                 </div>
@@ -388,28 +394,28 @@ export function DashboardOverview({
       <div className="grid gap-6 lg:grid-cols-2">
         <section
           aria-labelledby="pending-requests-heading"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="rounded-xl border border-white/10 bg-[#242027] p-5 shadow-lg shadow-black/25"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h2 id="pending-requests-heading" className="text-sm font-semibold text-slate-900">
+              <h2 id="pending-requests-heading" className="text-sm font-semibold text-[#F5E9ED]">
                 Pending Blood Requests
               </h2>
-              <p className="text-xs text-slate-500">Sorted with High priority first</p>
+              <p className="text-xs text-[#B8AAB0]">Sorted with High priority first</p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('requests', { status: 'Pending' })}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#D94F70] hover:text-[#F5E9ED]"
             >
               Manage requests
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="mt-4 divide-y divide-slate-100">
+          <div className="mt-4 divide-y divide-white/10">
             {pendingRequests.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+              <p className="rounded-lg border border-dashed border-white/15 bg-[#18181D] p-4 text-center text-xs text-[#B8AAB0]">
                 No pending blood requests found.
               </p>
             ) : (
@@ -422,12 +428,12 @@ export function DashboardOverview({
                     <div key={req.request_id} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-slate-900">
+                          <span className="text-xs font-semibold text-[#F5E9ED]">
                             #{req.request_id} • {recipient?.name ?? `Recipient #${req.recipient_id}`}
                           </span>
                           <BloodGroupBadge group={req.blood_group} />
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                        <p className="mt-0.5 truncate text-xs text-[#B8AAB0]">
                           Hospital #{req.hospital_id} ({hospital?.city ?? 'Unknown'}) • Date {req.request_date}
                         </p>
                       </div>
@@ -444,21 +450,21 @@ export function DashboardOverview({
 
         <section
           aria-labelledby="recent-activity-heading"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="rounded-xl border border-white/10 bg-[#242027] p-5 shadow-lg shadow-black/25"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-red-700" aria-hidden="true" />
-              <h2 id="recent-activity-heading" className="text-sm font-semibold text-slate-900">
+              <Activity className="h-4 w-4 text-[#D94F70]" aria-hidden="true" />
+              <h2 id="recent-activity-heading" className="text-sm font-semibold text-[#F5E9ED]">
                 Recent Recorded Activity
               </h2>
             </div>
-            <span className="text-[11px] text-slate-400">By stored record date</span>
+            <span className="text-[11px] text-[#B8AAB0]/75">By stored record date</span>
           </div>
 
-          <div className="mt-4 divide-y divide-slate-100">
+          <div className="mt-4 divide-y divide-white/10">
             {recentActivity.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+              <p className="rounded-lg border border-dashed border-white/15 bg-[#18181D] p-4 text-center text-xs text-[#B8AAB0]">
                 No recent donations, transactions, or appointments recorded yet.
               </p>
             ) : (
@@ -467,11 +473,11 @@ export function DashboardOverview({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.section)}
-                  className="flex w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-slate-50"
+                  className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-slate-900">{item.title}</p>
-                    <p className="truncate text-[11px] text-slate-500">
+                    <p className="truncate text-xs font-semibold text-[#F5E9ED]">{item.title}</p>
+                    <p className="truncate text-[11px] text-[#B8AAB0]">
                       {item.date} • {item.subtitle}
                     </p>
                   </div>
@@ -484,14 +490,14 @@ export function DashboardOverview({
       </div>
 
       {/* Schema Audit Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#242027] px-5 py-4 shadow-lg shadow-black/25">
         <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#D94F70]" aria-hidden="true" />
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-[#F5E9ED]">
               MySQL Schema Notes & API Readiness
             </h3>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-[#B8AAB0]">
               7 schema inconsistencies were detected in the supplied SQL (including a stored-procedure target mismatch and missing hospital name column) and documented without silently altering your data model.
             </p>
           </div>
@@ -499,7 +505,7 @@ export function DashboardOverview({
         <button
           type="button"
           onClick={onOpenSchemaAudit}
-          className="rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100"
+          className="rounded-lg border border-[#D94F70]/35 bg-[#18181D] px-3.5 py-2 text-xs font-semibold text-[#F5E9ED] transition-colors hover:border-[#D94F70] hover:bg-[#8B1E3F]/25"
         >
           Inspect Schema Findings
         </button>

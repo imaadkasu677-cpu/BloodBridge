@@ -1,0 +1,26 @@
+@keyframes bb-dot-blink {
+  0%,
+  100% {
+    opacity: var(--bb-dot-min, 0.14);
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: var(--bb-dot-max, 0.85);
+    transform: scale(1.15);
+  }
+}
+
+.bb-blinking-dot {
+  animation-name: bb-dot-blink;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-blinking-dot {
+    animation: none;
+    opacity: 0.25;
+  }
+}

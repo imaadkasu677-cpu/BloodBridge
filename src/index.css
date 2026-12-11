@@ -3,22 +3,32 @@
 @layer base {
   :root {
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --bb-bg-main: #101014;
+    --bb-bg-secondary: #18181D;
+    --bb-bg-card: #242027;
+    --bb-primary: #8B1E3F;
+    --bb-accent: #D94F70;
+    --bb-text-main: #F5E9ED;
+    --bb-text-secondary: #B8AAB0;
+    color-scheme: dark;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--bb-bg-main);
+    color: var(--bb-text-main);
   }
 
   body {
-    background-color: #faf9f6;
-    color: #0f172a;
+    background-color: var(--bb-bg-main);
+    color: var(--bb-text-main);
     margin: 0;
   }
 
   /* Accessible visible focus states for keyboard navigation */
   :focus-visible {
-    outline: 2px solid #991b1b;
+    outline: 2px solid #D94F70;
     outline-offset: 2px;
   }
 }
@@ -27,23 +37,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle custom scrollbar for tables and drawers */
+/* Subtle dark custom scrollbar for tables and drawers */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #18181D;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #3A323F;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #8B1E3F;
 }
 
 @media (prefers-reduced-motion: reduce) {

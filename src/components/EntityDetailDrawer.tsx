@@ -52,7 +52,7 @@ export function EntityDetailDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#08080B]/70 backdrop-blur-xs"
             onClick={onClose}
           />
           <motion.aside
@@ -60,14 +60,14 @@ export function EntityDetailDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-white/10 bg-[#18181D] text-[#F5E9ED] shadow-2xl shadow-black/60"
           >
-            <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
+            <div className="flex items-start justify-between border-b border-white/10 bg-[#18181D] px-5 py-4">
               <div>
-                <p className="text-[11px] font-semibold tracking-wider text-red-700 uppercase">
+                <p className="text-[11px] font-semibold tracking-wider text-[#D94F70] uppercase">
                   {section.replace('-', ' ')} record
                 </p>
-                <h2 className="mt-0.5 text-base font-semibold text-slate-900">
+                <h2 className="mt-0.5 text-base font-semibold text-[#F5E9ED]">
                   {getRecordTitle(section, record)}
                 </h2>
               </div>
@@ -75,7 +75,7 @@ export function EntityDetailDrawer({
                 <button
                   type="button"
                   onClick={onEdit}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#242027] px-2.5 py-1.5 text-xs font-medium text-[#F5E9ED] transition-colors hover:border-[#D94F70]/45"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Edit
@@ -83,7 +83,7 @@ export function EntityDetailDrawer({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="rounded-lg p-1.5 text-[#B8AAB0] hover:bg-white/10 hover:text-[#F5E9ED]"
                   aria-label="Close detail drawer"
                 >
                   <X className="h-4 w-4" />
@@ -93,20 +93,20 @@ export function EntityDetailDrawer({
 
             <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
               <div>
-                <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <h3 className="text-xs font-semibold tracking-wider text-[#B8AAB0] uppercase">
                   Stored SQL Fields
                 </h3>
-                <dl className="mt-2.5 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/50">
+                <dl className="mt-2.5 divide-y divide-white/10 rounded-xl border border-white/10 bg-[#242027]">
                   {Object.entries(record).map(([key, value]) => (
                     <div key={key} className="flex items-center justify-between gap-4 px-3.5 py-2.5 text-xs">
-                      <dt className="font-mono text-slate-500">{key}</dt>
-                      <dd className="text-right font-medium text-slate-900">
+                      <dt className="font-mono text-[#B8AAB0]">{key}</dt>
+                      <dd className="text-right font-medium text-[#F5E9ED]">
                         {key === 'blood_group' && value ? (
                           <BloodGroupBadge group={String(value)} />
                         ) : key.includes('status') || key.includes('result') || key === 'priority' || key === 'transaction_type' ? (
                           <StatusBadge value={String(value)} />
                         ) : value === null || value === '' ? (
-                          <span className="text-slate-400 italic">NULL</span>
+                          <span className="text-[#B8AAB0]/60 italic">NULL</span>
                         ) : (
                           String(value)
                         )}
@@ -118,17 +118,17 @@ export function EntityDetailDrawer({
 
               {relatedGroups.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                    <Link2 className="h-3.5 w-3.5 text-red-700" />
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#B8AAB0] uppercase">
+                    <Link2 className="h-3.5 w-3.5 text-[#D94F70]" />
                     Foreign-Key Relationships
                   </h3>
                   {relatedGroups.map((group) => (
                     <div
                       key={group.title}
-                      className="rounded-xl border border-slate-200 bg-white p-3.5"
+                      className="rounded-xl border border-white/10 bg-[#242027] p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-900">
+                        <span className="text-xs font-semibold text-[#F5E9ED]">
                           {group.title} ({group.items.length})
                         </span>
                         <button
@@ -137,7 +137,7 @@ export function EntityDetailDrawer({
                             onClose();
                             onNavigate(group.targetSection, group.filterKey);
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#D94F70] hover:text-[#F5E9ED]"
                         >
                           Open section
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -145,17 +145,17 @@ export function EntityDetailDrawer({
                       </div>
 
                       {group.items.length === 0 ? (
-                        <p className="mt-2 text-xs text-slate-400">No linked records found.</p>
+                        <p className="mt-2 text-xs text-[#B8AAB0]/70">No linked records found.</p>
                       ) : (
                         <ul className="mt-2.5 space-y-2">
                           {group.items.map((item) => (
                             <li
                               key={item.id}
-                              className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                              className="flex items-center justify-between gap-2 rounded-lg border border-white/5 bg-[#18181D] px-3 py-2 text-xs"
                             >
                               <div className="min-w-0">
-                                <p className="truncate font-medium text-slate-800">{item.label}</p>
-                                {item.meta && <p className="truncate text-[11px] text-slate-500">{item.meta}</p>}
+                                <p className="truncate font-medium text-[#F5E9ED]">{item.label}</p>
+                                {item.meta && <p className="truncate text-[11px] text-[#B8AAB0]">{item.meta}</p>}
                               </div>
                               {item.status && <StatusBadge value={item.status} />}
                             </li>

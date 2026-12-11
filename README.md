@@ -1,11 +1,11 @@
-# Redline Emergency — Blood Bank Management System (Frontend)
+# BloodBridge — Connecting Donors. Saving Lives.
 
-A responsive React + TypeScript healthcare administration dashboard built directly around the supplied `Blood_Bank_Management_System` MySQL schema.
+A responsive React + TypeScript healthcare administration platform built directly around the supplied `Blood_Bank_Management_System` MySQL schema.
 
 ## Database & Persistence Status
 
 - **Authoritative Schema:** MySQL (`Blood_Bank_Management_System`, 12 tables + 4 stored procedures).
-- **Current Backend:** None in this workspace. The frontend runs in **Mock Data Mode** seeded verbatim from your SQL `INSERT` statements (`src/data/mockDatabase.ts`).
+- **Current Backend:** None in this workspace. The frontend supports **Seed Data Mode** (`VITE_ENABLE_SEED_DATA=true`) seeded verbatim from your SQL `INSERT` statements (`src/data/mockDatabase.ts`) and **Live API Mode** (`VITE_ENABLE_SEED_DATA=false`).
 - **Service Layer:** All reads and mutations flow through `src/services/bloodBankService.ts`. No database credentials exist in the frontend.
 - **API Contract:** See [API_PLAN.md](./API_PLAN.md) for all endpoints, filters, validation rules, schema issues, and optional future MongoDB reference mapping.
 
@@ -33,19 +33,24 @@ Each section includes search, schema-relevant filters, loading/empty/error state
 ```bash
 npm install
 npm run dev      # Start local Vite dev server
-npm run build    # Type-check with TypeScript and create production bundle
 npm run lint     # Run oxlint checks
+npm run typecheck # Run TypeScript compiler checks
+npm test         # Run Vitest unit & integration tests
+npm run build    # Type-check with TypeScript and create production bundle
 npm run preview  # Preview production build locally
 ```
 
+See [deployment.md](./deployment.md) for the complete Vercel and GitHub CI/CD deployment guide.
+
 ## Connecting a Real Backend Later
 
-1. Implement the REST endpoints documented in `API_PLAN.md` (backed by MySQL, or MongoDB if you choose to migrate later).
-2. Create a `.env` file in the project root:
+1. Implement the REST endpoints documented in `API_PLAN.md` (and auth routes in `src/config/api.ts`).
+2. Copy `.env.example` to `.env` in the project root:
    ```env
-   VITE_API_BASE_URL=http://localhost:4000/api
+   VITE_ENABLE_SEED_DATA=false
+   VITE_API_BASE_URL=http://localhost:8000/api
    ```
-3. Restart `npm run dev`. `bloodBankService` will automatically switch from Mock Data Mode to HTTP `fetch` mode.
+3. Restart `npm run dev` (or redeploy on Vercel). `bloodBankService` and `authService` will automatically switch from Seed Data Mode to HTTP `fetch` mode.
 
 ## Assumptions & Disclaimers
 

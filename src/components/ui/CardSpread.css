@@ -1,0 +1,23 @@
+.bb-card-spread-stage {
+  perspective: 1100px;
+}
+
+.bb-spread-card {
+  transform-origin: 50% 92%;
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.bb-spread-card:focus-visible {
+  outline: 2px solid #D94F70;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-spread-card {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+}

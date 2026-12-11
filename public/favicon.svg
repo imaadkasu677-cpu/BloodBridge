@@ -1,13 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#991b1b" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="bb-bg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B1E3F" />
+      <stop offset="100%" stop-color="#D94F70" />
+    </linearGradient>
+  </defs>
+  <rect width="36" height="36" rx="10" fill="#18181D" />
+  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="9.25" stroke="url(#bb-bg)" stroke-width="1.5" />
+  <!-- Bridge Arch & Deck -->
   <path
-    d="M16 6.5C16 6.5 9.5 13.8 9.5 18.6C9.5 22.35 12.41 25.4 16 25.4C19.59 25.4 22.5 22.35 22.5 18.6C22.5 13.8 16 6.5 16 6.5Z"
-    fill="#ffffff"
+    d="M6.5 23.5C9.5 16.2 13 13.5 18 13.5C23 13.5 26.5 16.2 29.5 23.5"
+    stroke="#D94F70"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <path d="M5.5 23.5H30.5" stroke="#F5E9ED" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M11 23.5V17.6M25 23.5V17.6" stroke="#B8AAB0" stroke-width="1.4" stroke-linecap="round" />
+  <!-- Central Blood Drop uniting the span -->
+  <path
+    d="M18 7.5C18 7.5 13.6 12.6 13.6 15.9C13.6 18.35 15.57 20.3 18 20.3C20.43 20.3 22.4 18.35 22.4 15.9C22.4 12.6 18 7.5 18 7.5Z"
+    fill="url(#bb-bg)"
+    stroke="#F5E9ED"
+    stroke-width="1.2"
   />
   <path
-    d="M13.5 18.7C13.5 20.1 14.5 21.3 15.8 21.6"
-    stroke="#991b1b"
-    stroke-width="1.8"
+    d="M16.3 16.1C16.3 17.1 17 17.9 17.9 18.1"
+    stroke="#F5E9ED"
+    stroke-width="1.2"
     stroke-linecap="round"
   />
 </svg>

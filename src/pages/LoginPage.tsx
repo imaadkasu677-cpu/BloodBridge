@@ -5,17 +5,19 @@ import {
   ArrowLeft,
   ArrowRight,
   Database,
-  Droplets,
   Eye,
   EyeOff,
   Lock,
   ShieldCheck,
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { BloodBridgeLogo } from '../components/BloodBridgeLogo';
+import { BlinkingDots } from '../components/ui/BlinkingDots';
 import { PulseBeacon, StaggerGrid, StaggerItem } from '../components/ui/MotionPrimitives';
+import { ShaderCard } from '../components/ui/ShaderCard';
 import { API_CONFIG } from '../config/api';
 import { DEMO_ACCOUNTS, isSeedModeEnabled } from '../config/seed';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 
 interface LocationState {
   from?: string;
@@ -110,47 +112,37 @@ export function LoginPage() {
           : null);
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#faf9f6] text-slate-900">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#101014] text-[#F5E9ED]">
+      <BlinkingDots columns={18} rows={12} className="fixed inset-0 opacity-45" />
       {/* Ambient Animated Background */}
       <motion.div
         aria-hidden="true"
         animate={{ x: [0, 30, -15, 0], y: [0, -24, 15, 0], scale: [1, 1.1, 0.95, 1] }}
         transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none fixed -top-28 -right-24 h-80 w-80 rounded-full bg-red-100/80 blur-3xl"
+        className="pointer-events-none fixed -top-28 -right-24 h-80 w-80 rounded-full bg-[#8B1E3F]/30 blur-3xl"
       />
       <motion.div
         aria-hidden="true"
         animate={{ x: [0, -25, 18, 0], y: [0, 20, -14, 0] }}
         transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none fixed -bottom-24 -left-24 h-80 w-80 rounded-full bg-rose-100/70 blur-3xl"
+        className="pointer-events-none fixed -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#D94F70]/20 blur-3xl"
       />
 
       <motion.header
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 border-b border-slate-200 bg-white/95 backdrop-blur-xs"
+        className="relative z-10 border-b border-white/10 bg-[#18181D]/90 backdrop-blur-xs"
       >
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <motion.div
-              animate={{ scale: [1, 1.08, 1] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-              whileHover={{ scale: 1.12, rotate: -6 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-800 text-white shadow-xs"
-            >
-              <Droplets className="h-4 w-4" aria-hidden="true" />
-            </motion.div>
-            <span className="text-sm font-bold tracking-tight text-slate-900">
-              Redline Emergency
-            </span>
+          <Link to="/" className="inline-flex items-center">
+            <BloodBridgeLogo size="sm" tagline="Connecting Donors. Saving Lives." />
           </Link>
 
           <motion.div whileHover={{ x: -2 }} whileTap={{ scale: 0.97 }}>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#242027] px-3 py-1.5 text-xs font-medium text-[#F5E9ED] transition-colors hover:border-[#D94F70]/45"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back to Home
@@ -174,39 +166,39 @@ export function LoginPage() {
                 ? { type: 'spring', stiffness: 240, damping: 22 }
                 : { duration: 0.36 }
             }
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md sm:p-8"
           >
+            <ShaderCard innerClassName="p-6 sm:p-8">
             <div className="flex items-center justify-between gap-2">
               <motion.div
                 initial={{ scale: 0.6, rotate: -14, opacity: 0 }}
                 animate={{ scale: 1, rotate: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 0.1 }}
-                className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-800"
+                className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#D94F70]/35 bg-[#8B1E3F]/25 text-[#D94F70]"
               >
                 <motion.span
                   aria-hidden="true"
-                  animate={{ scale: [1, 1.25, 1], opacity: [0.4, 0, 0.4] }}
+                  animate={{ scale: [1, 1.25, 1], opacity: [0.45, 0, 0.45] }}
                   transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute inset-0 rounded-xl border border-red-300"
+                  className="absolute inset-0 rounded-xl border border-[#D94F70]/50"
                 />
                 <Lock className="h-5 w-5" aria-hidden="true" />
               </motion.div>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700">
-                <PulseBeacon className="bg-red-700" />
-                <Database className="h-3 w-3 text-red-700" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#18181D] px-2.5 py-1 text-[11px] font-medium text-[#F5E9ED]">
+                <PulseBeacon className="bg-[#D94F70]" />
+                <Database className="h-3 w-3 text-[#D94F70]" aria-hidden="true" />
                 {seedEnabled ? 'Seed Mode Enabled' : 'Live Backend Auth'}
               </span>
             </div>
 
             <StaggerGrid>
               <StaggerItem>
-                <h1 className="mt-4 text-xl font-bold text-slate-900">
-                  Sign in to Redline Console
+                <h1 className="mt-4 text-xl font-bold text-[#F5E9ED]">
+                  Sign in to BloodBridge Console
                 </h1>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1 text-xs leading-relaxed text-[#B8AAB0]">
                   {seedEnabled
-                    ? 'Seed data mode is active. Authenticate with a demo operator account or test validation.'
+                    ? 'Connecting Donors. Saving Lives. Authenticate with a demo operator account or your registered profile.'
                     : `Authenticating against ${API_CONFIG.baseUrl || 'configured backend API'}.`}
                 </p>
               </StaggerItem>
@@ -222,13 +214,13 @@ export function LoginPage() {
                     role="status"
                     className={`mt-4 flex items-start gap-2 overflow-hidden rounded-lg border px-3 py-2.5 text-xs ${
                       isSignedOutNotice
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                        : 'border-amber-200 bg-amber-50 text-amber-900'
+                        ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-200'
+                        : 'border-amber-400/35 bg-amber-500/15 text-amber-200'
                     }`}
                   >
                     <AlertCircle
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        isSignedOutNotice ? 'text-emerald-700' : 'text-amber-700'
+                        isSignedOutNotice ? 'text-emerald-300' : 'text-amber-300'
                       }`}
                       aria-hidden="true"
                     />
@@ -244,9 +236,9 @@ export function LoginPage() {
                     exit={{ opacity: 0, y: -8, height: 0 }}
                     transition={{ duration: 0.22 }}
                     role="alert"
-                    className="mt-4 flex items-start gap-2 overflow-hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800"
+                    className="mt-4 flex items-start gap-2 overflow-hidden rounded-lg border border-[#D94F70]/45 bg-[#8B1E3F]/25 px-3 py-2.5 text-xs text-[#F5E9ED]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D94F70]" aria-hidden="true" />
                     <span>{submitError}</span>
                   </motion.div>
                 )}
@@ -255,8 +247,8 @@ export function LoginPage() {
               <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
                 <StaggerItem>
                   <div>
-                    <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700">
-                      Work Email <span className="text-red-700">*</span>
+                    <label htmlFor="login-email" className="block text-xs font-semibold text-[#F5E9ED]">
+                      Work Email <span className="text-[#D94F70]">*</span>
                     </label>
                     <input
                       id="login-email"
@@ -267,10 +259,10 @@ export function LoginPage() {
                         setEmail(e.target.value);
                         if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
                       }}
-                      placeholder="admin@redline-emergency.org"
+                      placeholder="admin@bloodbridge.org"
                       aria-invalid={Boolean(fieldErrors.email)}
-                      className={`mt-1 w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-red-700 focus:ring-2 focus:ring-red-100 focus:outline-none ${
-                        fieldErrors.email ? 'border-red-400' : 'border-slate-300'
+                      className={`mt-1 w-full rounded-lg border bg-[#18181D] px-3 py-2.5 text-sm text-[#F5E9ED] transition-all placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none ${
+                        fieldErrors.email ? 'border-[#D94F70]' : 'border-white/15'
                       }`}
                     />
                     {fieldErrors.email && (
@@ -278,7 +270,7 @@ export function LoginPage() {
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
                         role="alert"
-                        className="mt-1 text-[11px] font-medium text-red-700"
+                        className="mt-1 text-[11px] font-medium text-[#D94F70]"
                       >
                         {fieldErrors.email}
                       </motion.p>
@@ -288,8 +280,8 @@ export function LoginPage() {
 
                 <StaggerItem>
                   <div>
-                    <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700">
-                      Password <span className="text-red-700">*</span>
+                    <label htmlFor="login-password" className="block text-xs font-semibold text-[#F5E9ED]">
+                      Password <span className="text-[#D94F70]">*</span>
                     </label>
                     <div className="relative mt-1">
                       <input
@@ -305,14 +297,14 @@ export function LoginPage() {
                         }}
                         placeholder="Enter your password"
                         aria-invalid={Boolean(fieldErrors.password)}
-                        className={`w-full rounded-lg border bg-white py-2.5 pr-10 pl-3 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-red-700 focus:ring-2 focus:ring-red-100 focus:outline-none ${
-                          fieldErrors.password ? 'border-red-400' : 'border-slate-300'
+                        className={`w-full rounded-lg border bg-[#18181D] py-2.5 pr-10 pl-3 text-sm text-[#F5E9ED] transition-all placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none ${
+                          fieldErrors.password ? 'border-[#D94F70]' : 'border-white/15'
                         }`}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
-                        className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 transition-colors hover:text-slate-700"
+                        className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[#B8AAB0] transition-colors hover:text-[#F5E9ED]"
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -323,7 +315,7 @@ export function LoginPage() {
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
                         role="alert"
-                        className="mt-1 text-[11px] font-medium text-red-700"
+                        className="mt-1 text-[11px] font-medium text-[#D94F70]"
                       >
                         {fieldErrors.password}
                       </motion.p>
@@ -337,7 +329,7 @@ export function LoginPage() {
                     disabled={submitting}
                     whileHover={{ y: -2, scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-900 disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#8B1E3F] to-[#D94F70] px-4 py-2.5 text-sm font-semibold text-[#F5E9ED] shadow-lg shadow-[#8B1E3F]/30 transition-opacity hover:opacity-95 disabled:opacity-60"
                   >
                     {submitting ? (
                       <>
@@ -354,17 +346,18 @@ export function LoginPage() {
                 </StaggerItem>
               </form>
 
-              <div className="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
+              <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-[#B8AAB0]">
                 <span>Need an operator account?</span>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 font-semibold text-red-800 transition-colors hover:bg-red-100"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D94F70]/35 bg-[#8B1E3F]/20 px-3 py-1.5 font-semibold text-[#F5E9ED] transition-colors hover:border-[#D94F70] hover:bg-[#8B1E3F]/35"
                 >
                   Register
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#D94F70]" aria-hidden="true" />
                 </Link>
               </div>
             </StaggerGrid>
+            </ShaderCard>
           </motion.div>
 
           {seedEnabled && (
@@ -372,14 +365,18 @@ export function LoginPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 220, damping: 22, delay: 0.2 }}
-              className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+              className="rounded-xl border border-white/10 bg-[#242027] p-4 shadow-lg shadow-black/40"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                <ShieldCheck className="h-4 w-4 text-red-700" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#F5E9ED]">
+                <ShieldCheck className="h-4 w-4 text-[#D94F70]" aria-hidden="true" />
                 Seed Mode Demo Accounts (Local Only)
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">
-                Shown only because <code className="rounded bg-slate-100 px-1">VITE_ENABLE_SEED_DATA=true</code>.
+              <p className="mt-1 text-[11px] text-[#B8AAB0]">
+                Shown only because{' '}
+                <code className="rounded bg-[#18181D] px-1 text-[#D94F70]">
+                  VITE_ENABLE_SEED_DATA=true
+                </code>
+                .
               </p>
               <div className="mt-3 space-y-2">
                 {DEMO_ACCOUNTS.map((acc, idx) => (
@@ -389,13 +386,13 @@ export function LoginPage() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.28, delay: 0.28 + idx * 0.08 }}
                     whileHover={{ x: 3, scale: 1.01 }}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs transition-colors hover:border-red-200 hover:bg-red-50/30"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#18181D] px-3 py-2 text-xs transition-colors hover:border-[#D94F70]/45"
                   >
                     <div className="min-w-0">
-                      <p className="font-semibold text-slate-900">
-                        {acc.name} <span className="font-normal text-slate-500">({acc.role})</span>
+                      <p className="font-semibold text-[#F5E9ED]">
+                        {acc.name} <span className="font-normal text-[#B8AAB0]">({acc.role})</span>
                       </p>
-                      <p className="truncate font-mono text-[11px] text-slate-600">
+                      <p className="truncate font-mono text-[11px] text-[#B8AAB0]">
                         {acc.email} / {acc.password}
                       </p>
                     </div>
@@ -405,7 +402,7 @@ export function LoginPage() {
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={() => void handleDemoSignIn(acc.email, acc.password)}
-                      className="shrink-0 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-semibold text-red-800 transition-colors hover:bg-red-100 disabled:opacity-50"
+                      className="shrink-0 rounded-md border border-[#D94F70]/40 bg-[#8B1E3F]/25 px-2.5 py-1.5 text-[11px] font-semibold text-[#F5E9ED] transition-colors hover:bg-[#8B1E3F]/45 disabled:opacity-50"
                     >
                       Quick Sign In
                     </motion.button>

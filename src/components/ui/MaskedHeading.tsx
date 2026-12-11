@@ -155,18 +155,21 @@ export function MaskedHeading({
     spotlight,
     preserveFontSize,
   });
-  settingsRef.current = {
-    fillScale,
-    parallax,
-    drift,
-    hoverZoom,
-    brightness,
-    saturation,
-    grayscale,
-    textScale,
-    spotlight,
-    preserveFontSize,
-  };
+
+  useIsomorphicLayoutEffect(() => {
+    settingsRef.current = {
+      fillScale,
+      parallax,
+      drift,
+      hoverZoom,
+      brightness,
+      saturation,
+      grayscale,
+      textScale,
+      spotlight,
+      preserveFontSize,
+    };
+  });
 
   const place = useCallback(() => {
     const root = rootRef.current;

@@ -46,8 +46,8 @@ interface LoginApiResponse {
   user: AuthUser;
 }
 
-const AUTH_STORAGE_KEY = 'redline_bbms_session_v1';
-const SEED_USERS_KEY = 'redline_bbms_seed_users_v1';
+const AUTH_STORAGE_KEY = 'bloodbridge_bbms_session_v1';
+const SEED_USERS_KEY = 'bloodbridge_bbms_seed_users_v1';
 const DEFAULT_SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 let memorySession: AuthSession | null = null;

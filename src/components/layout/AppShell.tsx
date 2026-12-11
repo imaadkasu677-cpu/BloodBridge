@@ -1,21 +1,20 @@
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
-import { gsap } from 'gsap';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  Database,
-  Droplets,
-  Home,
+  ChevronDown,
+  LayoutDashboard,
   LogOut,
+  Menu,
   RefreshCw,
-  RotateCcw,
   ShieldAlert,
-  WifiOff,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { AuthUser } from '../../services/authService';
 import type { SectionId } from '../../types/schema';
-import { StaggeredMenu, type StaggeredMenuItem } from '../ui/StaggeredMenu';
+import { BloodBridgeLogo } from '../BloodBridgeLogo';
+
+const NAV_GROUPS = ['Core', 'Registry', 'Clinical & Stock', 'Administration'] as const;
 
 export interface NavItem {
   id: SectionId;
@@ -41,307 +40,595 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+interface DropdownItem {
+  id?: SectionId;
+  label: string;
+  href?: string;
+  badgeCount?: number;
+  icon?: LucideIcon;
+  active?: boolean;
+  onSelect?: () => void;
+}
+
+interface DropdownMenuProps {
+  label: string;
+  items: DropdownItem[];
+  active?: boolean;
+  align?: 'left' | 'right';
+  triggerContent?: ReactNode;
+  triggerAriaLabel?: string;
+  triggerClassName?: string;
+}
+
+function DropdownMenu({
+  label,
+  items,
+  active = false,
+  align = 'left',
+  triggerContent,
+  triggerAriaLabel,
+  triggerClassName = '',
+}: DropdownMenuProps) {
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const focusLastOnOpen = useRef(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const menuItems = menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+    const target = focusLastOnOpen.current ? menuItems?.[menuItems.length - 1] : menuItems?.[0];
+    target?.focus();
+    focusLastOnOpen.current = false;
+  }, [open]);
+
+  const focusMenuItem = (current: HTMLElement, direction: -1 | 1) => {
+    const menuItems = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+    );
+    if (menuItems.length === 0) return;
+    const currentIndex = menuItems.indexOf(current);
+    const nextIndex = (currentIndex + direction + menuItems.length) % menuItems.length;
+    menuItems[nextIndex].focus();
+  };
+
+  const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    focusLastOnOpen.current = event.key === 'ArrowUp';
+    setOpen(true);
+  };
+
+  const handleMenuItemKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      focusMenuItem(event.currentTarget, event.key === 'ArrowDown' ? 1 : -1);
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const menuItems = menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+      const target = event.key === 'Home' ? menuItems?.[0] : menuItems?.[menuItems.length - 1];
+      target?.focus();
+    }
+  };
+
+  const closeMenu = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={triggerAriaLabel}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((previous) => !previous)}
+        onKeyDown={handleTriggerKeyDown}
+        className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
+          active
+            ? 'bg-[#8B1E3F]/25 text-[#F5E9ED]'
+            : 'text-[#B8AAB0] hover:bg-white/[0.06] hover:text-[#F5E9ED]'
+        } ${triggerClassName}`}
+      >
+        {triggerContent ?? label}
+        <ChevronDown
+          className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      <div
+        ref={menuRef}
+        id={menuId}
+        role="menu"
+        aria-label={`${label} menu`}
+        hidden={!open}
+        className={`absolute top-[calc(100%+0.5rem)] z-50 min-w-56 rounded-xl border border-white/10 bg-[#18181D]/[0.98] p-1.5 shadow-xl shadow-black/40 backdrop-blur-xl ${
+          align === 'right' ? 'right-0' : 'left-0'
+        }`}
+        onKeyDown={handleMenuItemKeyDown}
+      >
+        {items.map((item) => {
+          const Icon = item.icon;
+          const content = (
+            <>
+              <span className="flex min-w-0 items-center gap-2.5">
+                {Icon && (
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${item.active ? 'text-[#D94F70]' : 'text-[#B8AAB0]/80'}`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="truncate">{item.label}</span>
+              </span>
+              {item.badgeCount !== undefined && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] tabular-nums ${
+                    item.active
+                      ? 'bg-[#8B1E3F]/50 font-semibold text-[#F5E9ED]'
+                      : 'bg-[#242027] text-[#B8AAB0]'
+                  }`}
+                >
+                  {item.badgeCount}
+                </span>
+              )}
+            </>
+          );
+          const className = `flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors duration-150 ${
+            item.active
+              ? 'bg-[#8B1E3F]/25 font-semibold text-[#F5E9ED]'
+              : 'text-[#B8AAB0] hover:bg-white/[0.06] hover:text-[#F5E9ED]'
+          }`;
+
+          if (item.href) {
+            return (
+              <Link
+                key={item.id ?? item.label}
+                to={item.href}
+                role="menuitem"
+                tabIndex={0}
+                aria-current={item.active ? 'page' : undefined}
+                className={className}
+                onClick={() => {
+                  item.onSelect?.();
+                  closeMenu();
+                }}
+              >
+                {content}
+              </Link>
+            );
+          }
+
+          return (
+            <button
+              key={item.id ?? item.label}
+              type="button"
+              role="menuitem"
+              tabIndex={0}
+              className={className}
+              onClick={() => {
+                item.onSelect?.();
+                closeMenu();
+              }}
+            >
+              {content}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function getInitials(name: string) {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0] ?? '')
+      .join('')
+      .toUpperCase() || 'U'
+  );
+}
+
 export function AppShell({
   activeSection,
   onSelectSection,
   navItems,
-  sourceLabel,
   seedEnabled,
-  simulateError,
-  onToggleSimulateError,
-  onResetDemoData,
   onRefreshData,
   onOpenSchemaAudit,
   user,
   onLogout,
   children,
 }: AppShellProps) {
-  const sidebarRef = useRef<HTMLDivElement | null>(null);
-  const groups = ['Core', 'Registry', 'Clinical & Stock', 'Administration'];
-  const activeItem = navItems.find((n) => n.id === activeSection);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mobileCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLElement | null>(null);
 
-  useLayoutEffect(() => {
-    const container = sidebarRef.current;
-    if (!container) return undefined;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return undefined;
-
-    const ctx = gsap.context(() => {
-      const items = container.querySelectorAll('.sidebar-stagger-item');
-      if (!items.length) return;
-      gsap.fromTo(
-        items,
-        { opacity: 0, x: -14 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.42,
-          stagger: 0.035,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        },
-      );
-    }, container);
-
-    return () => ctx.revert();
+  useEffect(() => {
+    const updateScrollState = () => setIsScrolled(window.scrollY > 8);
+    updateScrollState();
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollState);
   }, []);
 
-  const staggeredItems = useMemo<StaggeredMenuItem[]>(
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const menuButton = mobileMenuButtonRef.current;
+    document.body.style.overflow = 'hidden';
+    mobileCloseButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = mobileDrawerRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+      menuButton?.focus();
+    };
+  }, [mobileMenuOpen]);
+
+  const groupedNavItems = useMemo(
     () =>
-      navItems.map((item) => ({
-        id: item.id,
-        label: item.label,
-        link: `/app/${item.id}`,
-        badgeCount: item.badgeCount,
-        ariaLabel: `Open ${item.label}`,
-      })),
+      Object.fromEntries(
+        NAV_GROUPS.map((group) => [group, navItems.filter((item) => item.group === group)]),
+      ) as Record<(typeof NAV_GROUPS)[number], NavItem[]>,
     [navItems],
   );
+  const overviewItem = groupedNavItems.Core.find((item) => item.id === 'overview');
+  const additionalCoreItems = groupedNavItems.Core.filter((item) => item.id !== 'overview');
+  const registryItems = groupedNavItems.Registry;
+  const clinicalItems = groupedNavItems['Clinical & Stock'];
+  const administrationItems = groupedNavItems.Administration;
 
-  const renderNavContent = () => (
-    <div ref={sidebarRef} className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-800 text-white shadow-xs">
-            <Droplets className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="block text-sm font-bold tracking-tight text-slate-900">
-              Redline Emergency
-            </span>
-            <span className="block text-[11px] font-medium text-slate-500">
-              Blood Bank Admin
-            </span>
-          </div>
-        </Link>
-      </div>
+  const makeDropdownItems = (items: NavItem[]): DropdownItem[] =>
+    items.map((item) => ({
+      id: item.id,
+      label: item.label,
+      href: `/app/${item.id}`,
+      badgeCount: item.badgeCount,
+      icon: item.icon,
+      active: item.id === activeSection,
+      onSelect: () => onSelectSection(item.id),
+    }));
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Primary navigation">
-        {groups.map((group) => {
-          const items = navItems.filter((item) => item.group === group);
-          if (items.length === 0) return null;
-          return (
-            <div key={group}>
-              <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                {group}
-              </p>
-              <ul className="space-y-0.5">
-                {items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = item.id === activeSection;
-                  return (
-                    <li key={item.id} className="sidebar-stagger-item">
-                      <motion.div whileHover={{ x: 3 }} transition={{ duration: 0.14 }}>
-                        <Link
-                          to={`/app/${item.id}`}
-                          onClick={() => onSelectSection(item.id)}
-                          aria-current={isActive ? 'page' : undefined}
-                          className={`relative flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors ${
-                            isActive
-                              ? 'text-red-900'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                          }`}
-                        >
-                          {isActive && (
-                            <motion.span
-                              layoutId="sidebar-active-pill"
-                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                              className="absolute inset-0 rounded-lg border border-red-200/80 bg-red-50/90"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="relative z-10 flex items-center gap-2.5">
-                            <Icon
-                              className={`h-4 w-4 ${isActive ? 'text-red-700' : 'text-slate-400'}`}
-                              aria-hidden="true"
-                            />
-                            <span>{item.label}</span>
-                          </span>
-                          {item.badgeCount !== undefined && (
-                            <span
-                              className={`relative z-10 rounded-full px-2 py-0.5 text-[11px] tabular-nums ${
-                                isActive
-                                  ? 'bg-red-100 font-semibold text-red-800'
-                                  : 'bg-slate-100 text-slate-500'
-                              }`}
-                            >
-                              {item.badgeCount}
-                            </span>
-                          )}
-                        </Link>
-                      </motion.div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
-      </nav>
+  const closeMobileMenu = () => setMobileMenuOpen(false);
 
-      <div className="space-y-2 border-t border-slate-200 p-3">
-        <button
-          type="button"
-          onClick={onOpenSchemaAudit}
-          className="flex w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
-        >
-          <ShieldAlert className="h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
-          <div>
-            <span className="block font-semibold text-slate-900">Schema Audit &amp; Notes</span>
-            <span className="block text-[11px] text-slate-500">MySQL contract &amp; assumptions</span>
-          </div>
-        </button>
-
-        {user && (
-          <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-900">{user.name}</p>
-              <p className="truncate text-[11px] text-slate-500">{user.role}</p>
-            </div>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-red-800 px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-red-900"
-              aria-label="Sign out from sidebar"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign Out
-            </button>
-          </div>
+  const renderMobileNavItem = (item: NavItem) => {
+    const isActive = item.id === activeSection;
+    const Icon = item.icon;
+    return (
+      <Link
+        key={item.id}
+        to={`/app/${item.id}`}
+        onClick={() => {
+          onSelectSection(item.id);
+          closeMobileMenu();
+        }}
+        aria-current={isActive ? 'page' : undefined}
+        className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
+          isActive
+            ? 'bg-[#8B1E3F]/30 text-[#F5E9ED]'
+            : 'text-[#B8AAB0] hover:bg-white/[0.06] hover:text-[#F5E9ED]'
+        }`}
+      >
+        <span className="flex items-center gap-2.5">
+          <Icon className={`h-4 w-4 ${isActive ? 'text-[#D94F70]' : 'text-[#B8AAB0]/75'}`} aria-hidden="true" />
+          {item.label}
+        </span>
+        {item.badgeCount !== undefined && (
+          <span className="rounded-full bg-[#242027] px-2 py-0.5 text-[11px] tabular-nums text-[#B8AAB0]">
+            {item.badgeCount}
+          </span>
         )}
-      </div>
-    </div>
-  );
+      </Link>
+    );
+  };
 
   return (
-    <div className="flex min-h-screen bg-[#faf9f6] text-slate-900">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
-        <div className="sticky top-0 h-screen">{renderNavContent()}</div>
-      </aside>
+    <div className="flex min-h-screen flex-col bg-[#101014] text-[#F5E9ED]">
+      <header
+        className={`sticky top-0 z-40 border-b border-white/10 bg-[#18181D]/90 backdrop-blur-xl transition-shadow duration-200 ${
+          isScrolled ? 'shadow-lg shadow-black/25' : 'shadow-none'
+        }`}
+      >
+        <div className="mx-auto flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:h-[4.5rem] lg:gap-5 lg:px-8">
+          <Link to="/" aria-label="BloodBridge home" className="flex min-w-0 shrink-0 items-center gap-3">
+            <BloodBridgeLogo size="sm" showTagline={false} />
+            <span className="hidden max-w-44 border-l border-white/10 pl-3 text-xs leading-relaxed text-[#B8AAB0] 2xl:block">
+              Connecting Donors. Saving Lives.
+            </span>
+          </Link>
 
-      {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-3">
-              <StaggeredMenu
-                position="left"
-                colors={['#fee2e2', '#dc2626', '#991b1b']}
-                accentColor="#991b1b"
-                menuButtonColor="#0f172a"
-                openMenuButtonColor="#991b1b"
-                items={staggeredItems}
-                activeId={activeSection}
-                onSelectItem={(item) => onSelectSection(item.id as SectionId)}
-                footerSlot={
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={onOpenSchemaAudit}
-                      className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      <ShieldAlert className="h-4 w-4 text-red-700" aria-hidden="true" />
-                      Schema Audit &amp; Notes
-                    </button>
-                    {user && (
+          <nav
+            className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex"
+            aria-label="Primary navigation"
+          >
+            {overviewItem && (
+              <Link
+                to="/app/overview"
+                onClick={() => onSelectSection(overviewItem.id)}
+                aria-current={activeSection === overviewItem.id ? 'page' : undefined}
+                className={`inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
+                  activeSection === overviewItem.id
+                    ? 'bg-[#8B1E3F]/25 text-[#F5E9ED]'
+                    : 'text-[#B8AAB0] hover:bg-white/[0.06] hover:text-[#F5E9ED]'
+                }`}
+              >
+                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                Overview
+              </Link>
+            )}
+            {additionalCoreItems.map((item) => (
+              <Link
+                key={item.id}
+                to={`/app/${item.id}`}
+                onClick={() => onSelectSection(item.id)}
+                aria-current={item.id === activeSection ? 'page' : undefined}
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                  item.id === activeSection
+                    ? 'bg-[#8B1E3F]/25 text-[#F5E9ED]'
+                    : 'text-[#B8AAB0] hover:bg-white/[0.06] hover:text-[#F5E9ED]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+            {registryItems.length > 0 && (
+              <DropdownMenu
+                label="Registry"
+                active={registryItems.some((item) => item.id === activeSection)}
+                items={makeDropdownItems(registryItems)}
+              />
+            )}
+            {clinicalItems.length > 0 && (
+              <DropdownMenu
+                label="Clinical & Stock"
+                active={clinicalItems.some((item) => item.id === activeSection)}
+                items={makeDropdownItems(clinicalItems)}
+              />
+            )}
+            <button
+              type="button"
+              onClick={onOpenSchemaAudit}
+              aria-current={undefined}
+              className="inline-flex h-10 items-center gap-2 rounded-lg px-2 text-xs font-medium text-[#B8AAB0] transition-colors duration-150 hover:bg-white/[0.06] hover:text-[#F5E9ED]"
+            >
+              <ShieldAlert className="h-4 w-4 text-[#D94F70]" aria-hidden="true" />
+              Schema Audit &amp; Notes
+            </button>
+            {administrationItems.length > 0 && (
+              <DropdownMenu
+                label="Administration"
+                active={administrationItems.some((item) => item.id === activeSection)}
+                items={makeDropdownItems(administrationItems)}
+              />
+            )}
+          </nav>
+
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+            {!seedEnabled && (
+              <button
+                type="button"
+                onClick={onRefreshData}
+                aria-label="Refresh data"
+                title="Refresh data from backend API"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#242027] text-[#B8AAB0] transition-colors duration-150 hover:border-[#D94F70]/40 hover:text-[#F5E9ED]"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+            {user && (
+              <DropdownMenu
+                label="Account"
+                align="right"
+                triggerAriaLabel={`Account menu for ${user.name}`}
+                triggerClassName="h-11 max-w-[13rem] border border-white/10 bg-[#242027] pl-2 pr-2.5"
+                triggerContent={
+                  <>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D94F70]/35 bg-[#8B1E3F]/35 text-xs font-bold text-[#F5E9ED]">
+                      {getInitials(user.name)}
+                    </span>
+                    <span className="min-w-0 text-left">
+                      <span className="block truncate text-xs font-semibold text-[#F5E9ED]">{user.name}</span>
+                      <span className="block truncate text-[11px] text-[#B8AAB0]">{user.role}</span>
+                    </span>
+                  </>
+                }
+                items={[
+                  {
+                    label: 'Sign Out',
+                    icon: LogOut,
+                    onSelect: onLogout,
+                  },
+                ]}
+              />
+            )}
+          </div>
+
+          <button
+            ref={mobileMenuButtonRef}
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-controls="mobile-navigation-drawer"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#242027] text-[#F5E9ED] transition-colors duration-150 hover:border-[#D94F70]/40 lg:hidden"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        </div>
+      </header>
+
+      <div
+        className={`fixed inset-0 z-50 transition-opacity duration-200 lg:hidden ${
+          mobileMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+      >
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Close navigation drawer"
+          onClick={closeMobileMenu}
+          className="absolute inset-0 h-full w-full bg-black/65"
+        />
+        <aside
+          ref={mobileDrawerRef}
+          id="mobile-navigation-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="BloodBridge navigation"
+          className={`absolute inset-y-0 right-0 flex w-[min(88vw,24rem)] flex-col border-l border-white/10 bg-[#18181D] shadow-2xl shadow-black/50 transition-transform duration-200 ease-out ${
+            mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4">
+            <Link to="/" aria-label="BloodBridge home" onClick={closeMobileMenu}>
+              <BloodBridgeLogo size="sm" showTagline={false} />
+            </Link>
+            <button
+              ref={mobileCloseButtonRef}
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={closeMobileMenu}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#242027] text-[#B8AAB0] transition-colors duration-150 hover:text-[#F5E9ED]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Mobile navigation">
+            {NAV_GROUPS.map((group) => {
+              const items = groupedNavItems[group];
+              if (items.length === 0 && group !== 'Core') return null;
+              return (
+                <section key={group} aria-labelledby={`mobile-nav-${group.replace(/\W+/g, '-').toLowerCase()}`}>
+                  <h2
+                    id={`mobile-nav-${group.replace(/\W+/g, '-').toLowerCase()}`}
+                    className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-[#B8AAB0]/70 uppercase"
+                  >
+                    {group}
+                  </h2>
+                  <div className="space-y-1">
+                    {items.map(renderMobileNavItem)}
+                    {group === 'Core' && (
                       <button
                         type="button"
-                        onClick={onLogout}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-red-800 px-3 py-2 text-xs font-semibold text-white hover:bg-red-900"
+                        onClick={() => {
+                          onOpenSchemaAudit();
+                          closeMobileMenu();
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#B8AAB0] transition-colors duration-150 hover:bg-white/[0.06] hover:text-[#F5E9ED]"
                       >
-                        <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                        Sign Out ({user.name})
+                        <ShieldAlert className="h-4 w-4 text-[#D94F70]" aria-hidden="true" />
+                        Schema Audit &amp; Notes
                       </button>
                     )}
                   </div>
-                }
-              />
+                </section>
+              );
+            })}
+          </nav>
 
-              <div>
-                <h1 className="text-base font-semibold text-slate-900 sm:text-lg">
-                  {activeItem?.label ?? 'Dashboard'}
-                </h1>
-                <p className="text-xs text-slate-500">
-                  Blood Bank Management System • Schema-aligned console
-                </p>
+          <div className="mt-auto shrink-0 space-y-3 border-t border-white/10 p-4">
+            {user && (
+              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#242027] p-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D94F70]/35 bg-[#8B1E3F]/35 text-sm font-bold text-[#F5E9ED]">
+                  {getInitials(user.name)}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-[#F5E9ED]">{user.name}</span>
+                  <span className="block truncate text-xs text-[#B8AAB0]">{user.role}</span>
+                </span>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
-                <Database className="h-3.5 w-3.5 text-red-700" aria-hidden="true" />
-                {sourceLabel}
-              </span>
-
-              {seedEnabled ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={onToggleSimulateError}
-                    aria-pressed={simulateError}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      simulateError
-                        ? 'border-red-300 bg-red-50 text-red-800'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
-                    title="Toggle simulated API error state for review"
-                  >
-                    <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-                    {simulateError ? 'Error Mode On' : 'Test Error State'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onResetDemoData}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50"
-                    title="Restore initial MySQL seed dataset"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Reset Seed
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onRefreshData}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50"
-                  title="Refresh data from backend API"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Refresh
-                </button>
-              )}
-
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50"
-                title="Landing page"
-              >
-                <Home className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Home</span>
-              </Link>
-
+            )}
+            {!seedEnabled && (
               <button
                 type="button"
-                onClick={onLogout}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-800 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-red-900"
-                title="Sign out of console"
+                onClick={() => {
+                  onRefreshData();
+                  closeMobileMenu();
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#242027] px-3 py-2.5 text-sm font-medium text-[#B8AAB0] transition-colors duration-150 hover:border-[#D94F70]/40 hover:text-[#F5E9ED]"
               >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                Refresh data
+              </button>
+            )}
+            {user && (
+              <button
+                type="button"
+                onClick={() => {
+                  onLogout();
+                  closeMobileMenu();
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#8B1E3F] to-[#D94F70] px-3 py-2.5 text-sm font-semibold text-[#F5E9ED] shadow-md shadow-[#8B1E3F]/25 transition-opacity duration-150 hover:opacity-90"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
                 Sign Out
               </button>
-            </div>
+            )}
           </div>
-
-          <div className="border-t border-slate-100 bg-slate-50/90 px-4 py-1.5 text-[11px] text-slate-600 sm:px-6">
-            {seedEnabled
-              ? 'Seed Mode active: Sample dates come from the supplied SQL inserts and are not treated as live timestamps. UI records do not imply medical eligibility.'
-              : 'Live Backend Mode active: Displaying records returned by your configured REST API. UI records do not replace accredited clinical clearance.'}
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">{children}</main>
+        </aside>
       </div>
+
+      <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
     </div>
   );
 }

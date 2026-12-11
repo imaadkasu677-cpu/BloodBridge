@@ -1,0 +1,32 @@
+.rotating-cards-stage {
+  perspective: 1200px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rotating-cards-ring {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.rotating-cards-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.rotating-cards-item:focus-visible {
+  outline: 2px solid #D94F70;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-cards-ring {
+    transition: transform 0.2s ease;
+  }
+}

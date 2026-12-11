@@ -8,27 +8,38 @@ import {
   type ReactNode,
 } from 'react';
 import { gsap } from 'gsap';
-import { Droplets, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
+import { BloodBridgeLogo } from '../BloodBridgeLogo';
 import './StaggeredMenu.css';
 
 export interface StaggeredMenuItem {
-  id: string;
+  id?: string;
   label: string;
   link: string;
   badgeCount?: number;
   ariaLabel?: string;
 }
 
+export interface StaggeredMenuSocialItem {
+  label: string;
+  link: string;
+}
+
 export interface StaggeredMenuProps {
   position?: 'left' | 'right';
   colors?: string[];
   items: StaggeredMenuItem[];
+  socialItems?: StaggeredMenuSocialItem[];
+  displaySocials?: boolean;
   activeId?: string;
   displayItemNumbering?: boolean;
   menuButtonColor?: string;
   openMenuButtonColor?: string;
   accentColor?: string;
+  logoUrl?: string;
+  panelSubtitle?: string;
   changeMenuColorOnOpen?: boolean;
   closeOnClickAway?: boolean;
   onSelectItem?: (item: StaggeredMenuItem) => void;
@@ -40,13 +51,17 @@ export interface StaggeredMenuProps {
 
 export function StaggeredMenu({
   position = 'left',
-  colors = ['#fee2e2', '#dc2626', '#991b1b'],
+  colors = ['#242027', '#8B1E3F', '#D94F70'],
   items,
+  socialItems = [],
+  displaySocials = false,
   activeId,
   displayItemNumbering = true,
-  menuButtonColor = '#0f172a',
-  openMenuButtonColor = '#991b1b',
-  accentColor = '#991b1b',
+  menuButtonColor = '#F5E9ED',
+  openMenuButtonColor = '#D94F70',
+  accentColor = '#D94F70',
+  logoUrl,
+  panelSubtitle = 'Connecting Donors. Saving Lives.',
   changeMenuColorOnOpen = true,
   closeOnClickAway = true,
   onSelectItem,
@@ -352,8 +367,141 @@ export function StaggeredMenu({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [closeOnClickAway, open, closeMenu]);
 
-  const prelayerColors = colors && colors.length ? colors.slice(0, 3) : ['#fee2e2', '#dc2626', '#991b1b'];
+  const prelayerColors = colors && colors.length ? colors.slice(0, 3) : ['#242027', '#8B1E3F', '#D94F70'];
   const rootVars = { '--sm-accent': accentColor } as CSSProperties;
+
+  const overlayContent = (
+    <div
+      className="staggered-menu-overlay"
+      style={rootVars}
+      data-position={position}
+      data-open={open || undefined}
+      aria-hidden={!open}
+    >
+      <div className="sm-backdrop" onClick={closeMenu} />
+
+      <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
+        {prelayerColors.map((color, idx) => (
+          <div key={idx} className="sm-prelayer" style={{ background: color }} />
+        ))}
+      </div>
+
+      <aside
+        id="staggered-menu-panel"
+        ref={panelRef}
+        className="staggered-menu-panel"
+        aria-label="Staggered console navigation"
+        aria-hidden={!open}
+      >
+        <div className="sm-panel-header">
+          {logoUrl ? (
+            <div className="flex items-center gap-2.5">
+              <img
+                src={logoUrl}
+                alt="BloodBridge logo"
+                className="h-8 w-8 rounded-lg border border-[#D94F70]/35 bg-[#242027] object-contain p-0.5"
+              />
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[#F5E9ED]">
+                  Blood<span className="text-[#D94F70]">Bridge</span>
+                </p>
+                <p className="truncate text-[11px] text-[#B8AAB0]">{panelSubtitle}</p>
+              </div>
+            </div>
+          ) : (
+            <BloodBridgeLogo size="sm" tagline={panelSubtitle} />
+          )}
+
+          <button
+            type="button"
+            onClick={closeMenu}
+            className="rounded-lg p-1.5 text-[#B8AAB0] transition-colors hover:bg-white/10 hover:text-[#F5E9ED]"
+            aria-label="Close menu"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="sm-panel-inner">
+          <ul
+            className="sm-panel-list"
+            role="list"
+            data-numbering={displayItemNumbering || undefined}
+          >
+            {items.map((item) => {
+              const itemKey = item.id ?? item.link;
+              const isActive = itemKey === activeId;
+              const isAnchorOrExternal = item.link.startsWith('#') || /^https?:\/\//i.test(item.link);
+              return (
+                <li key={itemKey} className="sm-panel-itemWrap">
+                  {isAnchorOrExternal ? (
+                    <a
+                      href={item.link}
+                      target={item.link.startsWith('http') ? '_blank' : undefined}
+                      rel={item.link.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      onClick={() => {
+                        onSelectItem?.(item);
+                        closeMenu();
+                      }}
+                      className="sm-panel-item"
+                      data-active={isActive || undefined}
+                      aria-label={item.ariaLabel ?? item.label}
+                      tabIndex={open ? 0 : -1}
+                    >
+                      <span className="sm-panel-itemLabel">{item.label}</span>
+                      {item.badgeCount !== undefined && (
+                        <span className="sm-panel-count">{item.badgeCount}</span>
+                      )}
+                    </a>
+                  ) : (
+                    <Link
+                      to={item.link}
+                      onClick={() => {
+                        onSelectItem?.(item);
+                        closeMenu();
+                      }}
+                      className="sm-panel-item"
+                      data-active={isActive || undefined}
+                      aria-label={item.ariaLabel ?? item.label}
+                      tabIndex={open ? 0 : -1}
+                    >
+                      <span className="sm-panel-itemLabel">{item.label}</span>
+                      {item.badgeCount !== undefined && (
+                        <span className="sm-panel-count">{item.badgeCount}</span>
+                      )}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          {displaySocials && socialItems.length > 0 && (
+            <div className="sm-socials" aria-label="Social links">
+              <h3 className="sm-socials-title">Connect</h3>
+              <ul className="sm-socials-list" role="list">
+                {socialItems.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sm-socials-link"
+                      tabIndex={open ? 0 : -1}
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {footerSlot && <div className="sm-panel-footer">{footerSlot}</div>}
+        </div>
+      </aside>
+    </div>
+  );
 
   return (
     <div
@@ -386,78 +534,7 @@ export function StaggeredMenu({
         </span>
       </button>
 
-      <div className="staggered-menu-overlay" data-open={open || undefined} aria-hidden={!open}>
-        <div className="sm-backdrop" onClick={closeMenu} />
-
-        <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
-          {prelayerColors.map((color, idx) => (
-            <div key={idx} className="sm-prelayer" style={{ background: color }} />
-          ))}
-        </div>
-
-        <aside
-          id="staggered-menu-panel"
-          ref={panelRef}
-          className="staggered-menu-panel"
-          aria-label="Staggered console navigation"
-          aria-hidden={!open}
-        >
-          <div className="sm-panel-header">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-800 text-white">
-                <Droplets className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-slate-900">Redline Emergency</p>
-                <p className="text-[11px] text-slate-500">Console Modules</p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={closeMenu}
-              className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900"
-              aria-label="Close menu"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="sm-panel-inner">
-            <ul
-              className="sm-panel-list"
-              role="list"
-              data-numbering={displayItemNumbering || undefined}
-            >
-              {items.map((item) => {
-                const isActive = item.id === activeId;
-                return (
-                  <li key={item.id} className="sm-panel-itemWrap">
-                    <Link
-                      to={item.link}
-                      onClick={() => {
-                        onSelectItem?.(item);
-                        closeMenu();
-                      }}
-                      className="sm-panel-item"
-                      data-active={isActive || undefined}
-                      aria-label={item.ariaLabel ?? item.label}
-                      tabIndex={open ? 0 : -1}
-                    >
-                      <span className="sm-panel-itemLabel">{item.label}</span>
-                      {item.badgeCount !== undefined && (
-                        <span className="sm-panel-count">{item.badgeCount}</span>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {footerSlot && <div className="sm-panel-footer">{footerSlot}</div>}
-          </div>
-        </aside>
-      </div>
+      {typeof document !== 'undefined' ? createPortal(overlayContent, document.body) : overlayContent}
     </div>
   );
 }

@@ -60,7 +60,7 @@ export function EntitySectionPage({
 }: EntitySectionPageProps) {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<Record<string, string>>(initialFilters ?? {});
-  const [selectedRecord, setSelectedRecord] = useState<Record<string, unknown> | null>(null);
+  const [selectedRecordId, setSelectedRecordId] = useState<string | number | null>(null);
   const [editingRecord, setEditingRecord] = useState<Record<string, unknown> | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [deletingRecord, setDeletingRecord] = useState<Record<string, unknown> | null>(null);
@@ -68,6 +68,14 @@ export function EntitySectionPage({
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const meta = useMemo(() => getSectionMeta(section, db), [section, db]);
+
+  const selectedRecord = useMemo(
+    () =>
+      selectedRecordId === null
+        ? null
+        : (meta.rows.find((r) => meta.getRowId(r) === selectedRecordId) ?? null),
+    [meta, selectedRecordId],
+  );
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -165,7 +173,7 @@ export function EntitySectionPage({
           break;
       }
       setDeletingRecord(null);
-      setSelectedRecord(null);
+      setSelectedRecordId(null);
       await onRefresh();
     } catch (err) {
       setDeleteError(err instanceof Error ? err.message : 'Unable to delete record.');
@@ -179,11 +187,11 @@ export function EntitySectionPage({
   return (
     <div className="space-y-4">
       {/* Header & Controls */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="rounded-xl border border-white/10 bg-[#242027] p-4 shadow-lg shadow-black/25">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">{meta.title}</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-base font-semibold text-[#F5E9ED]">{meta.title}</h2>
+            <p className="text-xs text-[#B8AAB0]">
               {meta.subtitle} • Showing {filteredRows.length} of {meta.rows.length} records
             </p>
           </div>
@@ -196,7 +204,7 @@ export function EntitySectionPage({
               setEditingRecord(null);
               setFormOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-800 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-red-900"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#8B1E3F] to-[#D94F70] px-3.5 py-2 text-xs font-semibold text-[#F5E9ED] shadow-md shadow-[#8B1E3F]/30 transition-opacity hover:opacity-90"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {meta.createLabel}
@@ -207,7 +215,7 @@ export function EntitySectionPage({
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] flex-1">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#B8AAB0]"
               aria-hidden="true"
             />
             <label htmlFor={`search-${section}`} className="sr-only">
@@ -219,7 +227,7 @@ export function EntitySectionPage({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={meta.searchPlaceholder}
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-xs text-slate-900 placeholder:text-slate-400"
+              className="w-full rounded-lg border border-white/15 bg-[#18181D] py-2 pr-3 pl-9 text-xs text-[#F5E9ED] placeholder:text-[#B8AAB0]/60 focus:border-[#D94F70] focus:outline-none"
             />
           </div>
 
@@ -237,7 +245,7 @@ export function EntitySectionPage({
                     [f.key]: e.target.value,
                   }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-lg border border-white/15 bg-[#18181D] px-3 py-2 text-xs font-medium text-[#F5E9ED] focus:border-[#D94F70] focus:outline-none"
               >
                 <option value="">All {f.label}</option>
                 {f.options.map((opt) => (
@@ -256,7 +264,7 @@ export function EntitySectionPage({
                 setSearch('');
                 setFilters({});
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#18181D] px-2.5 py-2 text-xs font-medium text-[#B8AAB0] hover:border-[#D94F70]/45 hover:text-[#F5E9ED]"
             >
               <X className="h-3.5 w-3.5" />
               Clear
@@ -286,7 +294,7 @@ export function EntitySectionPage({
               }
             : undefined
         }
-        onView={(row) => setSelectedRecord(row)}
+        onView={(row) => setSelectedRecordId(meta.getRowId(row))}
         onEdit={(row) => {
           setEditingRecord(row);
           setFormOpen(true);
@@ -302,7 +310,7 @@ export function EntitySectionPage({
         section={section}
         record={selectedRecord}
         db={db}
-        onClose={() => setSelectedRecord(null)}
+        onClose={() => setSelectedRecordId(null)}
         onEdit={() => {
           if (selectedRecord) {
             setEditingRecord(selectedRecord);
@@ -393,12 +401,12 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
           (!f.bloodGroup || r.blood_group === f.bloodGroup) && (!f.city || r.city === f.city),
         searchableText: (r) => `${r.donor_id} ${r.name} ${r.blood_group} ${r.phone} ${r.city} ${r.email}`,
         columns: [
-          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.donor_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.donor_id)}</span> },
-          { key: 'name', header: 'Name', sortable: true, sortValue: (r) => String(r.name), render: (r) => <span className="font-semibold text-slate-900">{String(r.name)}</span> },
+          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.donor_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.donor_id)}</span> },
+          { key: 'name', header: 'Name', sortable: true, sortValue: (r) => String(r.name), render: (r) => <span className="font-semibold text-[#F5E9ED]">{String(r.name)}</span> },
           { key: 'age', header: 'Age', sortable: true, sortValue: (r) => Number(r.age), render: (r) => <span className="tabular-nums">{String(r.age)}</span> },
           { key: 'blood_group', header: 'Blood Group', sortable: true, sortValue: (r) => String(r.blood_group), render: (r) => <BloodGroupBadge group={String(r.blood_group)} /> },
           { key: 'city', header: 'City', sortable: true, sortValue: (r) => String(r.city), render: (r) => String(r.city) },
-          { key: 'contact', header: 'Contact', render: (r) => <div className="text-xs"><div className="tabular-nums">{String(r.phone)}</div><div className="text-slate-500">{String(r.email)}</div></div> },
+          { key: 'contact', header: 'Contact', render: (r) => <div className="text-xs"><div className="tabular-nums">{String(r.phone)}</div><div className="text-[#B8AAB0]">{String(r.email)}</div></div> },
         ],
       };
 
@@ -428,10 +436,10 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
           (!f.bloodGroup || r.blood_group === f.bloodGroup),
         searchableText: (r) => `${r.recipient_id} ${r.name} ${r.blood_group} ${r.phone} ${r.city} ${hospitalLabel(Number(r.hospital_id))}`,
         columns: [
-          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.recipient_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.recipient_id)}</span> },
-          { key: 'name', header: 'Recipient', sortable: true, sortValue: (r) => String(r.name), render: (r) => <div><div className="font-semibold text-slate-900">{String(r.name)}</div><div className="text-xs text-slate-500">{String(r.gender)}, {String(r.age)} yrs</div></div> },
+          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.recipient_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.recipient_id)}</span> },
+          { key: 'name', header: 'Recipient', sortable: true, sortValue: (r) => String(r.name), render: (r) => <div><div className="font-semibold text-[#F5E9ED]">{String(r.name)}</div><div className="text-xs text-[#B8AAB0]">{String(r.gender)}, {String(r.age)} yrs</div></div> },
           { key: 'blood_group', header: 'Blood Group', sortable: true, sortValue: (r) => String(r.blood_group), render: (r) => <BloodGroupBadge group={String(r.blood_group)} /> },
-          { key: 'hospital', header: 'Hospital', render: (r) => <span className="text-xs text-slate-700">{hospitalLabel(Number(r.hospital_id))}</span> },
+          { key: 'hospital', header: 'Hospital', render: (r) => <span className="text-xs text-[#B8AAB0]">{hospitalLabel(Number(r.hospital_id))}</span> },
           { key: 'city', header: 'City', render: (r) => String(r.city) },
           { key: 'phone', header: 'Phone', render: (r) => <span className="text-xs tabular-nums">{String(r.phone)}</span> },
         ],
@@ -456,12 +464,12 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
         matchesFilters: (r, f) => !f.city || r.city === f.city,
         searchableText: (r) => `${r.hospital_id} ${r.address} ${r.city} ${r.phone} ${r.register_number} ${r.contact_person}`,
         columns: [
-          { key: 'id', header: 'Hospital ID', sortable: true, sortValue: (r) => Number(r.hospital_id), render: (r) => <span className="font-mono text-xs font-semibold text-slate-700">#{String(r.hospital_id)}</span> },
-          { key: 'address', header: 'Address', sortable: true, sortValue: (r) => String(r.address), render: (r) => <span className="font-semibold text-slate-900">{String(r.address)}</span> },
+          { key: 'id', header: 'Hospital ID', sortable: true, sortValue: (r) => Number(r.hospital_id), render: (r) => <span className="font-mono text-xs font-semibold text-[#D94F70]">#{String(r.hospital_id)}</span> },
+          { key: 'address', header: 'Address', sortable: true, sortValue: (r) => String(r.address), render: (r) => <span className="font-semibold text-[#F5E9ED]">{String(r.address)}</span> },
           { key: 'city', header: 'City', sortable: true, sortValue: (r) => String(r.city), render: (r) => String(r.city) },
           { key: 'register_number', header: 'Reg #', sortable: true, sortValue: (r) => Number(r.register_number), render: (r) => <span className="tabular-nums">#{String(r.register_number)}</span> },
           { key: 'phone', header: 'Phone', render: (r) => <span className="text-xs tabular-nums">{String(r.phone)}</span> },
-          { key: 'contact', header: 'Contact Person', render: (r) => <span className="text-xs text-slate-600">{String(r.contact_person)}</span> },
+          { key: 'contact', header: 'Contact Person', render: (r) => <span className="text-xs text-[#B8AAB0]">{String(r.contact_person)}</span> },
         ],
       };
 
@@ -484,10 +492,10 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
         matchesFilters: (r, f) => !f.city || r.city === f.city,
         searchableText: (r) => `${r.bank_id} ${r.bank_name} ${r.address} ${r.city} ${r.state} ${r.phone} ${r.email}`,
         columns: [
-          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.bank_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.bank_id)}</span> },
-          { key: 'bank_name', header: 'Bank Name', sortable: true, sortValue: (r) => String(r.bank_name), render: (r) => <span className="font-semibold text-slate-900">{String(r.bank_name)}</span> },
-          { key: 'location', header: 'Location', render: (r) => <div className="text-xs"><div>{String(r.address)}</div><div className="text-slate-500">{String(r.city)}, {String(r.state)}</div></div> },
-          { key: 'contact', header: 'Contact', render: (r) => <div className="text-xs"><div className="tabular-nums">{String(r.phone)}</div><div className="text-slate-500">{String(r.email)}</div></div> },
+          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.bank_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.bank_id)}</span> },
+          { key: 'bank_name', header: 'Bank Name', sortable: true, sortValue: (r) => String(r.bank_name), render: (r) => <span className="font-semibold text-[#F5E9ED]">{String(r.bank_name)}</span> },
+          { key: 'location', header: 'Location', render: (r) => <div className="text-xs"><div>{String(r.address)}</div><div className="text-[#B8AAB0]">{String(r.city)}, {String(r.state)}</div></div> },
+          { key: 'contact', header: 'Contact', render: (r) => <div className="text-xs"><div className="tabular-nums">{String(r.phone)}</div><div className="text-[#B8AAB0]">{String(r.email)}</div></div> },
         ],
       };
 
@@ -523,12 +531,12 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
           (!f.componentType || r.component_type === f.componentType),
         searchableText: (r) => `${r.stock_id} ${r.blood_group} ${r.component_type} ${bankName(Number(r.bank_id))} ${r.collection_date} ${r.expiry_date}`,
         columns: [
-          { key: 'id', header: 'Stock ID', sortable: true, sortValue: (r) => Number(r.stock_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.stock_id)}</span> },
-          { key: 'bank', header: 'Blood Bank', render: (r) => <span className="font-medium text-slate-800">{bankName(Number(r.bank_id))}</span> },
+          { key: 'id', header: 'Stock ID', sortable: true, sortValue: (r) => Number(r.stock_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.stock_id)}</span> },
+          { key: 'bank', header: 'Blood Bank', render: (r) => <span className="font-medium text-[#F5E9ED]">{bankName(Number(r.bank_id))}</span> },
           { key: 'blood_group', header: 'Blood Group', sortable: true, sortValue: (r) => String(r.blood_group), render: (r) => <BloodGroupBadge group={String(r.blood_group)} /> },
           { key: 'component_type', header: 'Component', sortable: true, sortValue: (r) => String(r.component_type), render: (r) => String(r.component_type) },
-          { key: 'units', header: 'Units', sortable: true, sortValue: (r) => Number(r.units_available), render: (r) => <span className="font-semibold text-slate-900 tabular-nums">{String(r.units_available)}</span> },
-          { key: 'dates', header: 'Collection / Expiry', render: (r) => <div className="text-xs tabular-nums"><div>Col: {String(r.collection_date)}</div><div className="text-slate-500">Exp: {String(r.expiry_date)}</div></div> },
+          { key: 'units', header: 'Units', sortable: true, sortValue: (r) => Number(r.units_available), render: (r) => <span className="font-semibold text-[#F5E9ED] tabular-nums">{String(r.units_available)}</span> },
+          { key: 'dates', header: 'Collection / Expiry', render: (r) => <div className="text-xs tabular-nums"><div>Col: {String(r.collection_date)}</div><div className="text-[#B8AAB0]">Exp: {String(r.expiry_date)}</div></div> },
         ],
       };
 
@@ -564,9 +572,9 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
           (!f.status || r.donation_status === f.status),
         searchableText: (r) => `${r.donation_id} ${donorName(Number(r.donor_id))} ${bankName(Number(r.bank_id))} ${r.blood_group} ${r.donation_date} ${r.donation_status}`,
         columns: [
-          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.donation_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.donation_id)}</span> },
-          { key: 'donor', header: 'Donor', render: (r) => <span className="font-semibold text-slate-900">{donorName(Number(r.donor_id))}</span> },
-          { key: 'bank', header: 'Blood Bank', render: (r) => <span className="text-xs text-slate-700">{bankName(Number(r.bank_id))}</span> },
+          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.donation_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.donation_id)}</span> },
+          { key: 'donor', header: 'Donor', render: (r) => <span className="font-semibold text-[#F5E9ED]">{donorName(Number(r.donor_id))}</span> },
+          { key: 'bank', header: 'Blood Bank', render: (r) => <span className="text-xs text-[#B8AAB0]">{bankName(Number(r.bank_id))}</span> },
           { key: 'blood_group', header: 'Group', render: (r) => <BloodGroupBadge group={String(r.blood_group)} /> },
           { key: 'metrics', header: 'Qty / Hb', render: (r) => <span className="text-xs tabular-nums">{String(r.quantity)} ml • Hb {String(r.hemoglobin_level)}</span> },
           { key: 'date', header: 'Date', sortable: true, sortValue: (r) => String(r.donation_date), render: (r) => <span className="text-xs tabular-nums">{String(r.donation_date)}</span> },
@@ -596,9 +604,9 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
           (!f.hospitalId || String(r.hospital_id) === f.hospitalId),
         searchableText: (r) => `${r.request_id} ${recipientName(Number(r.recipient_id))} ${hospitalLabel(Number(r.hospital_id))} ${r.blood_group} ${r.request_date} ${r.priority} ${r.request_status}`,
         columns: [
-          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.request_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.request_id)}</span> },
-          { key: 'recipient', header: 'Recipient', render: (r) => <span className="font-semibold text-slate-900">{recipientName(Number(r.recipient_id))}</span> },
-          { key: 'hospital', header: 'Hospital', render: (r) => <span className="text-xs text-slate-600">{hospitalLabel(Number(r.hospital_id))}</span> },
+          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.request_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.request_id)}</span> },
+          { key: 'recipient', header: 'Recipient', render: (r) => <span className="font-semibold text-[#F5E9ED]">{recipientName(Number(r.recipient_id))}</span> },
+          { key: 'hospital', header: 'Hospital', render: (r) => <span className="text-xs text-[#B8AAB0]">{hospitalLabel(Number(r.hospital_id))}</span> },
           { key: 'blood_group', header: 'Blood Group', render: (r) => <BloodGroupBadge group={String(r.blood_group)} /> },
           { key: 'date', header: 'Date', sortable: true, sortValue: (r) => String(r.request_date), render: (r) => <span className="text-xs tabular-nums">{String(r.request_date)}</span> },
           { key: 'priority', header: 'Priority', render: (r) => <StatusBadge value={String(r.priority)} /> },
@@ -628,8 +636,8 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
           (!f.stockId || String(r.stock_id) === f.stockId),
         searchableText: (r) => `${r.transaction_id} ${r.request_id} ${r.stock_id} ${r.transaction_type} ${r.status} ${r.transaction_date}`,
         columns: [
-          { key: 'id', header: 'Tx ID', sortable: true, sortValue: (r) => Number(r.transaction_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.transaction_id)}</span> },
-          { key: 'links', header: 'Request / Stock', render: (r) => <div className="text-xs"><span className="font-medium text-slate-800">Req #{String(r.request_id)}</span> • <span className="text-slate-600">Stock #{String(r.stock_id)}</span></div> },
+          { key: 'id', header: 'Tx ID', sortable: true, sortValue: (r) => Number(r.transaction_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.transaction_id)}</span> },
+          { key: 'links', header: 'Request / Stock', render: (r) => <div className="text-xs"><span className="font-medium text-[#F5E9ED]">Req #{String(r.request_id)}</span> • <span className="text-[#B8AAB0]">Stock #{String(r.stock_id)}</span></div> },
           { key: 'type', header: 'Type', render: (r) => <StatusBadge value={String(r.transaction_type)} /> },
           { key: 'units', header: 'Units', sortable: true, sortValue: (r) => Number(r.units_issued), render: (r) => <span className="font-semibold tabular-nums">{String(r.units_issued)}</span> },
           { key: 'date', header: 'Date', sortable: true, sortValue: (r) => String(r.transaction_date), render: (r) => <span className="text-xs tabular-nums">{String(r.transaction_date)}</span> },
@@ -655,11 +663,11 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
           (!f.specialization || r.specialization === f.specialization),
         searchableText: (r) => `${r.doctor_id} ${r.doctor_name} ${r.specialization} ${r.licence_number} ${r.phone} ${r.email}`,
         columns: [
-          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.doctor_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.doctor_id)}</span> },
-          { key: 'name', header: 'Doctor', sortable: true, sortValue: (r) => String(r.doctor_name), render: (r) => <div><div className="font-semibold text-slate-900">{String(r.doctor_name)}</div><div className="text-xs text-slate-500">{String(r.specialization)} • {String(r.experience)} yrs</div></div> },
-          { key: 'hospital', header: 'Hospital', render: (r) => <span className="text-xs text-slate-700">{hospitalLabel(Number(r.hospital_id))}</span> },
+          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.doctor_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.doctor_id)}</span> },
+          { key: 'name', header: 'Doctor', sortable: true, sortValue: (r) => String(r.doctor_name), render: (r) => <div><div className="font-semibold text-[#F5E9ED]">{String(r.doctor_name)}</div><div className="text-xs text-[#B8AAB0]">{String(r.specialization)} • {String(r.experience)} yrs</div></div> },
+          { key: 'hospital', header: 'Hospital', render: (r) => <span className="text-xs text-[#B8AAB0]">{hospitalLabel(Number(r.hospital_id))}</span> },
           { key: 'licence', header: 'Licence #', render: (r) => <span className="font-mono text-xs">{String(r.licence_number)}</span> },
-          { key: 'contact', header: 'Contact', render: (r) => <div className="text-xs"><div className="tabular-nums">{String(r.phone)}</div><div className="text-slate-500">{String(r.email)}</div></div> },
+          { key: 'contact', header: 'Contact', render: (r) => <div className="text-xs"><div className="tabular-nums">{String(r.phone)}</div><div className="text-[#B8AAB0]">{String(r.email)}</div></div> },
         ],
       };
 
@@ -679,11 +687,11 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
         matchesFilters: (r, f) => (!f.role || r.role === f.role) && (!f.gender || r.gender === f.gender),
         searchableText: (r) => `${r.staff_id} ${r.staff_name} ${r.role} ${r.address} ${r.phone} ${r.email}`,
         columns: [
-          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.staff_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.staff_id)}</span> },
-          { key: 'name', header: 'Name', sortable: true, sortValue: (r) => String(r.staff_name), render: (r) => <div><div className="font-semibold text-slate-900">{String(r.staff_name)}</div><div className="text-xs text-slate-500">{String(r.gender)}</div></div> },
-          { key: 'role', header: 'Role', sortable: true, sortValue: (r) => String(r.role), render: (r) => <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-800">{String(r.role)}</span> },
+          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.staff_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.staff_id)}</span> },
+          { key: 'name', header: 'Name', sortable: true, sortValue: (r) => String(r.staff_name), render: (r) => <div><div className="font-semibold text-[#F5E9ED]">{String(r.staff_name)}</div><div className="text-xs text-[#B8AAB0]">{String(r.gender)}</div></div> },
+          { key: 'role', header: 'Role', sortable: true, sortValue: (r) => String(r.role), render: (r) => <span className="rounded-md border border-white/10 bg-[#18181D] px-2 py-0.5 text-xs font-medium text-[#F5E9ED]">{String(r.role)}</span> },
           { key: 'salary', header: 'Salary', sortable: true, sortValue: (r) => Number(r.salary), render: (r) => <span className="font-medium tabular-nums">₹{Number(r.salary).toLocaleString()}</span> },
-          { key: 'contact', header: 'Contact & Address', render: (r) => <div className="text-xs"><div className="tabular-nums">{String(r.phone)} • {String(r.email)}</div><div className="text-slate-500">{String(r.address)}</div></div> },
+          { key: 'contact', header: 'Contact & Address', render: (r) => <div className="text-xs"><div className="tabular-nums">{String(r.phone)} • {String(r.email)}</div><div className="text-[#B8AAB0]">{String(r.address)}</div></div> },
         ],
       };
 
@@ -723,8 +731,8 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
         },
         searchableText: (r) => `${r.test_id} ${r.donation_id} ${donorName(Number(r.donor_id))} ${r.blood_group} ${r.HIV_result} ${r.Hepatitis_result} ${r.malaria_result} ${r.test_date}`,
         columns: [
-          { key: 'id', header: 'Test ID', sortable: true, sortValue: (r) => Number(r.test_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.test_id)}</span> },
-          { key: 'donor', header: 'Donor / Donation', render: (r) => <div><div className="font-semibold text-slate-900">{donorName(Number(r.donor_id))}</div><div className="text-xs text-slate-500">Donation #{String(r.donation_id)}</div></div> },
+          { key: 'id', header: 'Test ID', sortable: true, sortValue: (r) => Number(r.test_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.test_id)}</span> },
+          { key: 'donor', header: 'Donor / Donation', render: (r) => <div><div className="font-semibold text-[#F5E9ED]">{donorName(Number(r.donor_id))}</div><div className="text-xs text-[#B8AAB0]">Donation #{String(r.donation_id)}</div></div> },
           { key: 'blood_group', header: 'Group', render: (r) => <BloodGroupBadge group={String(r.blood_group)} /> },
           { key: 'hiv', header: 'HIV', render: (r) => <StatusBadge value={String(r.HIV_result)} /> },
           { key: 'hep', header: 'Hepatitis', render: (r) => <StatusBadge value={String(r.Hepatitis_result)} /> },
@@ -753,11 +761,11 @@ function getSectionMeta(section: EntitySectionId, db: EntityDatabase): SectionMe
           (!f.status || r.appointment_status === f.status),
         searchableText: (r) => `${r.appointment_id} ${donorName(Number(r.donor_id))} ${bankName(Number(r.bank_id))} ${r.purpose} ${r.appointment_status} ${r.remarks ?? ''}`,
         columns: [
-          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.appointment_id), render: (r) => <span className="font-mono text-xs text-slate-500">#{String(r.appointment_id)}</span> },
-          { key: 'donor', header: 'Donor', render: (r) => <span className="font-semibold text-slate-900">{donorName(Number(r.donor_id))}</span> },
-          { key: 'bank', header: 'Blood Bank', render: (r) => <span className="text-xs text-slate-700">{bankName(Number(r.bank_id))}</span> },
-          { key: 'schedule', header: 'Date & Time', sortable: true, sortValue: (r) => `${r.appointment_date} ${r.appointment_time}`, render: (r) => <div className="text-xs tabular-nums"><div>{String(r.appointment_date)}</div><div className="text-slate-500">{String(r.appointment_time)}</div></div> },
-          { key: 'purpose', header: 'Purpose & Remarks', render: (r) => <div className="text-xs"><div className="font-medium text-slate-800">{String(r.purpose)}</div><div className="text-slate-500">{r.remarks ? String(r.remarks) : '—'}</div></div> },
+          { key: 'id', header: 'ID', sortable: true, sortValue: (r) => Number(r.appointment_id), render: (r) => <span className="font-mono text-xs text-[#B8AAB0]">#{String(r.appointment_id)}</span> },
+          { key: 'donor', header: 'Donor', render: (r) => <span className="font-semibold text-[#F5E9ED]">{donorName(Number(r.donor_id))}</span> },
+          { key: 'bank', header: 'Blood Bank', render: (r) => <span className="text-xs text-[#B8AAB0]">{bankName(Number(r.bank_id))}</span> },
+          { key: 'schedule', header: 'Date & Time', sortable: true, sortValue: (r) => `${r.appointment_date} ${r.appointment_time}`, render: (r) => <div className="text-xs tabular-nums"><div>{String(r.appointment_date)}</div><div className="text-[#B8AAB0]">{String(r.appointment_time)}</div></div> },
+          { key: 'purpose', header: 'Purpose & Remarks', render: (r) => <div className="text-xs"><div className="font-medium text-[#F5E9ED]">{String(r.purpose)}</div><div className="text-[#B8AAB0]">{r.remarks ? String(r.remarks) : '—'}</div></div> },
           { key: 'status', header: 'Status', render: (r) => <StatusBadge value={String(r.appointment_status)} /> },
         ],
       };

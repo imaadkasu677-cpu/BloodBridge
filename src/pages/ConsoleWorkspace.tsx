@@ -17,7 +17,7 @@ import {
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AppShell, type NavItem } from '../components/layout/AppShell';
 import { AnimatedPage } from '../components/ui/MotionPrimitives';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { bloodBankService } from '../services/bloodBankService';
 import type { EntityDatabase, SectionId } from '../types/schema';
 import { createEmptyDatabase } from '../utils/emptyDatabase';
@@ -60,11 +60,11 @@ interface RouteFilterState {
 function SectionLoadingFallback() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading section">
-      <div className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white" />
+      <div className="h-24 animate-pulse rounded-xl border border-white/10 bg-[#242027]" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />
-        <div className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />
-        <div className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="h-28 animate-pulse rounded-xl border border-white/10 bg-[#242027]" />
+        <div className="h-28 animate-pulse rounded-xl border border-white/10 bg-[#242027]" />
+        <div className="h-28 animate-pulse rounded-xl border border-white/10 bg-[#242027]" />
       </div>
     </div>
   );

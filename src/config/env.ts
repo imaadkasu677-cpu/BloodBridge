@@ -23,7 +23,7 @@ const normalizedBaseUrl = rawBaseUrl.replace(/\/+$/, '');
 const rawSeedFlag = parseBooleanFlag(import.meta.env.VITE_ENABLE_SEED_DATA as string | undefined);
 
 export const ENV = {
-  appName: (import.meta.env.VITE_APP_NAME as string | undefined)?.trim() || 'Redline Emergency',
+  appName: (import.meta.env.VITE_APP_NAME as string | undefined)?.trim() || 'BloodBridge',
   apiBaseUrl: normalizedBaseUrl,
   apiTimeoutMs: parsePositiveInt(import.meta.env.VITE_API_TIMEOUT_MS as string | undefined, 15000),
   /**

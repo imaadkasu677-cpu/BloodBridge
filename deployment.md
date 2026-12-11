@@ -1,10 +1,10 @@
-# Redline Emergency — Deployment & Operations Guide
+# BloodBridge — Deployment & Operations Guide
 
 ## 1. Project Overview
 
-**Redline Emergency** is a Blood Bank Management System frontend built with React, TypeScript, Vite, and Tailwind CSS. It provides:
+**BloodBridge** (*Connecting Donors. Saving Lives.*) is a Blood Bank Management System frontend built with React, TypeScript, Vite, and Tailwind CSS. It provides:
 
-- A public **Landing Page** (`/`) and **Login Page** (`/login`)
+- A public **Landing Page** (`/`), **Login Page** (`/login`), and **Registration Page** (`/register`)
 - Protected administration console routes (`/app/overview` and 12 relational entity modules)
 - A custom **404 Not Found** page (`*`) and React **ErrorBoundary**
 - Dual-mode data architecture: **Seed Data Mode** (`VITE_ENABLE_SEED_DATA=true`) for offline/demo usage and **Live REST API Mode** (`VITE_ENABLE_SEED_DATA=false`) for future backend integration
@@ -20,7 +20,7 @@
 | Language | `typescript` | `~7.0.2` |
 | Bundler | `vite` + `@vitejs/plugin-react` | `^8.4.0` / `^6.3.0` |
 | Styling | `tailwindcss` + `@tailwindcss/vite` | `^4.3.5` |
-| Animations | `framer-motion` | `^15.0.1` |
+| Animations | `framer-motion`, `gsap` | `^15.0.1` / `^3.15.1` |
 | Icons | `lucide-react` | `^1.88.0` |
 | Linter | `oxlint` | `^1.94.0` |
 | Testing | `vitest`, `@testing-library/react`, `jsdom` | `^5.1.2` / `^16.3.3` / `^31.0.1` |
@@ -42,14 +42,16 @@
 ```text
 redline-emergency-blood-bank/
 ├── public/
-│   └── favicon.svg                 # Custom Redline Emergency icon
+│   └── favicon.svg                 # Custom BloodBridge drop & bridge icon
 ├── src/
 │   ├── components/
-│   │   ├── layout/AppShell.tsx     # Responsive sidebar, mobile drawer, header
-│   │   ├── ui/                     # Badge, DataTable, Modal, MotionPrimitives
+│   │   ├── layout/AppShell.tsx     # Responsive sidebar, staggered mobile drawer, header
+│   │   ├── ui/                     # Badge, BentoGrid, BlinkingDots, CardSpread, DataTable, MaskedHeading, Modal, MotionPrimitives, RotatingCards, ShaderCard, SpotlightCard, StaggeredMenu, VaporType
+│   │   ├── BloodBridgeLogo.tsx     # Custom SVG BloodBridge logo & tagline lockup
 │   │   ├── EntityDetailDrawer.tsx  # Foreign-key relationship inspector
 │   │   ├── EntityFormModal.tsx     # Schema-validated create/edit forms
 │   │   ├── ErrorBoundary.tsx       # Crash recovery boundary
+│   │   ├── ModuleShowcaseGrid.tsx  # 12-module interactive showcase grid
 │   │   ├── ProtectedRoute.tsx      # Session auth route guard
 │   │   └── SchemaAuditModal.tsx    # SQL schema audit notes modal
 │   ├── config/
@@ -57,20 +59,25 @@ redline-emergency-blood-bank/
 │   │   ├── env.ts                  # Validated VITE_* environment variables
 │   │   └── seed.ts                 # Seed mode toggle & demo account definitions
 │   ├── context/
-│   │   └── AuthContext.tsx         # Auth session, expiry & 401 state management
+│   │   ├── AuthContext.tsx         # Auth session, expiry & 401 state management
+│   │   └── authContextStore.ts     # React AuthContext definition & types
 │   ├── data/
+│   │   ├── capabilityCards.ts      # Capability cards for 3D RotatingCards ring
 │   │   ├── mockDatabase.ts         # MySQL seed records (Mode A only)
 │   │   └── schemaAudit.ts          # Documented SQL schema findings
+│   ├── hooks/
+│   │   └── useAuth.ts              # Auth context consumer hook
 │   ├── pages/
 │   │   ├── ConsoleWorkspace.tsx    # Protected workspace & section router
 │   │   ├── DashboardOverview.tsx   # KPIs, blood group matrix, bank stock
 │   │   ├── EntitySectionPage.tsx   # Generic 12-entity CRUD & filter view
 │   │   ├── LandingPage.tsx         # Public landing page (/)
 │   │   ├── LoginPage.tsx           # Authentication page (/login)
-│   │   └── NotFoundPage.tsx        # Custom 404 page (*)
+│   │   ├── NotFoundPage.tsx        # Custom 404 page (*)
+│   │   └── RegisterPage.tsx        # Operator registration page (/register)
 │   ├── services/
 │   │   ├── apiClient.ts            # Fetch wrapper (timeouts, auth, JSON/FormData, CORS)
-│   │   ├── authService.ts          # Login, logout, token & expiry management
+│   │   ├── authService.ts          # Login, register, logout, token & expiry management
 │   │   ├── bloodBankService.ts     # Unified service switching Seed vs Live API
 │   │   └── mockBloodBankService.ts # Isolated localStorage CRUD adapter (Mode A)
 │   ├── test/                       # Vitest unit & integration test suites
@@ -83,6 +90,7 @@ redline-emergency-blood-bank/
 │   └── main.tsx                    # React root mount
 ├── .env.example                    # Safe environment variable template
 ├── .gitignore                      # Ignores node_modules, dist, .env*
+├── .oxlintrc.json                  # Oxlint configuration
 ├── API_PLAN.md                     # REST contract for backend implementation
 ├── deployment.md                   # This deployment guide
 ├── index.html                      # HTML entry with metadata & font links
@@ -121,7 +129,7 @@ npm install
    npm run dev
    ```
 3. Open the local URL shown in the terminal (default: `http://localhost:5173`).
-4. Sign in on `/login` using one of the Seed Mode demo accounts shown on the login screen (`admin@redline-emergency.org` / `Redline@2026`) when `VITE_ENABLE_SEED_DATA=true`.
+4. Sign in on `/login` using one of the Seed Mode demo accounts shown on the login screen (`admin@bloodbridge.org` / `BloodBridge@2026`) when `VITE_ENABLE_SEED_DATA=true`.
 
 ---
 
@@ -129,7 +137,7 @@ npm install
 
 | Variable | Example | Description |
 | :--- | :--- | :--- |
-| `VITE_APP_NAME` | `Redline Emergency` | Application display name |
+| `VITE_APP_NAME` | `BloodBridge` | Application display name |
 | `VITE_ENABLE_SEED_DATA` | `true` or `false` | Enables (`true`) or disables (`false`) local MySQL seed data & demo auth |
 | `VITE_API_BASE_URL` | `https://api.example.com/api` | Base REST API URL used when `VITE_ENABLE_SEED_DATA=false` |
 | `VITE_API_TIMEOUT_MS` | `15000` | Request timeout in milliseconds before aborting (`AbortController`) |
@@ -254,7 +262,7 @@ In the Vercel **Environment Variables** section (before clicking Deploy, or late
 
 - For initial demo deployment (no backend yet):
   - `VITE_ENABLE_SEED_DATA` = `true`
-  - `VITE_APP_NAME` = `Redline Emergency`
+  - `VITE_APP_NAME` = `BloodBridge`
 - For live backend deployment:
   - `VITE_ENABLE_SEED_DATA` = `false`
   - `VITE_API_BASE_URL` = `https://your-production-api.com/api`
@@ -281,7 +289,7 @@ After deployment completes, verify on the live `.vercel.app` URL:
 3. Open `/app/overview` while signed out — verify redirect to `/login`.
 4. Sign in and visit `/app/donors`, `/app/blood-stock`, `/app/requests`, and `/app/appointments`.
 5. Refresh the browser (`F5` / `Ctrl+R`) directly on `/app/blood-stock` — verify `vercel.json` rewrite prevents a Vercel `404` and loads Blood Inventory.
-6. Visit `/non-existent-route` — verify the custom Redline `404` page renders.
+6. Visit `/non-existent-route` — verify the custom BloodBridge `404` page renders.
 7. Test on mobile viewport (browser DevTools device mode) to confirm drawer navigation and responsive cards.
 
 ---
@@ -339,7 +347,7 @@ git push origin main                # Automatically deploys to Production
 
 ## 23. How to Configure a Future Backend
 
-1. Deploy your backend API implementing the endpoints in `API_PLAN.md` (plus `/auth/login`, `/auth/logout`, `/auth/me` matching `src/services/authService.ts`).
+1. Deploy your backend API implementing the endpoints in `API_PLAN.md` (plus `/auth/login`, `/auth/register`, `/auth/logout`, `/auth/me`, and `/auth/refresh` matching `src/services/authService.ts` and `src/config/api.ts`).
 2. Configure CORS on your backend to allow your Vercel domain (`https://<your-app>.vercel.app`) and custom domain.
 3. In Vercel **Project Settings -> Environment Variables**, set:
    - `VITE_ENABLE_SEED_DATA=false`

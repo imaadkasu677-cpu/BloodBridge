@@ -133,7 +133,7 @@ export function EntityFormModal({
         {submitError && (
           <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
+            className="rounded-lg border border-[#D94F70]/45 bg-[#8B1E3F]/25 px-3.5 py-2.5 text-xs text-[#F5E9ED]"
           >
             {submitError}
           </div>
@@ -149,9 +149,9 @@ export function EntityFormModal({
 
             return (
               <div key={field.name} className={fullWidth ? 'sm:col-span-2' : ''}>
-                <label htmlFor={fieldId} className="block text-xs font-semibold text-slate-700">
+                <label htmlFor={fieldId} className="block text-xs font-semibold text-[#F5E9ED]">
                   {field.label}
-                  {field.required && <span className="ml-0.5 text-red-700">*</span>}
+                  {field.required && <span className="ml-0.5 text-[#D94F70]">*</span>}
                 </label>
 
                 {field.type === 'select' ? (
@@ -161,8 +161,8 @@ export function EntityFormModal({
                     disabled={disabled}
                     onChange={(e) => handleFieldChange(field.name, e.target.value)}
                     aria-invalid={Boolean(err)}
-                    className={`mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-500 ${
-                      err ? 'border-red-400' : 'border-slate-300'
+                    className={`mt-1 w-full rounded-lg border bg-[#18181D] px-3 py-2 text-sm text-[#F5E9ED] focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none disabled:bg-[#101014] disabled:text-[#B8AAB0]/60 ${
+                      err ? 'border-[#D94F70]' : 'border-white/15'
                     }`}
                   >
                     <option value="">Select...</option>
@@ -181,8 +181,8 @@ export function EntityFormModal({
                     placeholder={field.placeholder}
                     onChange={(e) => handleFieldChange(field.name, e.target.value)}
                     aria-invalid={Boolean(err)}
-                    className={`mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-100 ${
-                      err ? 'border-red-400' : 'border-slate-300'
+                    className={`mt-1 w-full rounded-lg border bg-[#18181D] px-3 py-2 text-sm text-[#F5E9ED] placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none disabled:bg-[#101014] disabled:text-[#B8AAB0]/60 ${
+                      err ? 'border-[#D94F70]' : 'border-white/15'
                     }`}
                   />
                 ) : (
@@ -195,17 +195,17 @@ export function EntityFormModal({
                     placeholder={field.placeholder}
                     onChange={(e) => handleFieldChange(field.name, e.target.value)}
                     aria-invalid={Boolean(err)}
-                    className={`mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-500 ${
-                      err ? 'border-red-400' : 'border-slate-300'
+                    className={`mt-1 w-full rounded-lg border bg-[#18181D] px-3 py-2 text-sm text-[#F5E9ED] placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none disabled:bg-[#101014] disabled:text-[#B8AAB0]/60 ${
+                      err ? 'border-[#D94F70]' : 'border-white/15'
                     }`}
                   />
                 )}
 
                 {field.hint && !err && (
-                  <p className="mt-1 text-[11px] text-slate-500">{field.hint}</p>
+                  <p className="mt-1 text-[11px] text-[#B8AAB0]">{field.hint}</p>
                 )}
                 {err && (
-                  <p role="alert" className="mt-1 text-[11px] font-medium text-red-700">
+                  <p role="alert" className="mt-1 text-[11px] font-medium text-[#D94F70]">
                     {err}
                   </p>
                 )}
@@ -214,19 +214,19 @@ export function EntityFormModal({
           })}
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-200 pt-4">
+        <div className="flex items-center justify-end gap-2.5 border-t border-white/10 pt-4">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-white/15 bg-[#18181D] px-4 py-2 text-sm font-medium text-[#F5E9ED] hover:border-[#D94F70]/45"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg bg-red-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-900 disabled:opacity-60"
+            className="rounded-lg bg-gradient-to-r from-[#8B1E3F] to-[#D94F70] px-4 py-2 text-sm font-medium text-[#F5E9ED] shadow-md shadow-[#8B1E3F]/30 transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             {submitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Create Record'}
           </button>

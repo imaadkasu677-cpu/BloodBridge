@@ -1,0 +1,31 @@
+.bb-bento-card {
+  position: relative;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bb-bento-card:hover {
+  transform: translateY(-3px);
+}
+
+@keyframes bb-bento-shimmer {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+
+.bb-bento-pulse {
+  animation: bb-bento-shimmer 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-bento-card:hover {
+    transform: none;
+  }
+  .bb-bento-pulse {
+    animation: none;
+  }
+}

@@ -32,7 +32,7 @@ function renderAt(initialRoute: string) {
 }
 
 describe('Routing, Auth Guard, Landing, Login, and 404 pages', () => {
-  it('renders the Landing Page on / with Sign In CTA, quotes, and 3D CircularCarousel', async () => {
+  it('renders the Landing Page on / with Sign In CTA, quotes, StaggeredMenu, and 3D RotatingCards', async () => {
     renderAt('/');
     expect(screen.getByText(/Coordinated blood bank operations/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Sign In to Console/i })).toHaveAttribute('href', '/login');
@@ -42,12 +42,23 @@ describe('Routing, Auth Guard, Landing, Login, and 404 pages', () => {
     expect(await screen.findByText(/Heroes do not always wear capes/i)).toBeInTheDocument();
 
     const carousel = screen.getByRole('region', { name: /Operational capabilities carousel/i });
-    expect(carousel).toHaveAttribute('data-shape', 'panorama');
+    expect(carousel).toHaveAttribute('data-component', 'rotating-cards');
+    expect(screen.getByRole('button', { name: /Next capability card/i })).toBeInTheDocument();
+
+    const bento = screen.getByRole('region', { name: /BloodBridge platform bento overview/i });
+    expect(bento).toBeInTheDocument();
+    expect(screen.getByText(/Real-Time Blood Stock & Component Tracking/i)).toBeInTheDocument();
+
+    const spread = screen.getByRole('region', { name: /BloodBridge workflow card spread/i });
+    expect(spread).toHaveAttribute('data-component', 'card-spread');
+    const toggleDeckBtn = screen.getByRole('button', { name: /Hover or Tap to Spread Deck/i });
+    fireEvent.click(toggleDeckBtn);
+    expect(screen.getByRole('button', { name: /Collapse Deck/i })).toBeInTheDocument();
   });
 
   it('redirects unauthenticated access to /app/overview to /login with notice', async () => {
     renderAt('/app/overview');
-    expect(await screen.findByRole('heading', { name: /Sign in to Redline Console/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Sign in to BloodBridge Console/i })).toBeInTheDocument();
     expect(screen.getByText(/Please sign in to access the administration console/i)).toBeInTheDocument();
   });
 

@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -11,25 +9,10 @@ import { apiClient } from '../services/apiClient';
 import {
   authService,
   type AuthSession,
-  type AuthUser,
   type LoginCredentials,
   type RegisterPayload,
 } from '../services/authService';
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  session: AuthSession | null;
-  isAuthenticated: boolean;
-  checkingSession: boolean;
-  sessionNotice: string | null;
-  justLoggedOut: boolean;
-  clearSessionNotice: () => void;
-  login: (credentials: LoginCredentials) => Promise<AuthSession>;
-  register: (payload: RegisterPayload) => Promise<AuthSession>;
-  logout: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext, type AuthContextValue } from './authContextStore';
 
 function readInitialAuthState(): { session: AuthSession | null; notice: string | null } {
   const existing = authService.getSession();
@@ -65,13 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!session) return;
-    const remainingMs = session.expiresAt - Date.now();
-    if (remainingMs <= 0) {
-      authService.clearSession();
-      setSession(null);
-      setSessionNotice('Your session expired. Please sign in again.');
-      return;
-    }
+    const remainingMs = Math.max(0, session.expiresAt - Date.now());
     const timer = window.setTimeout(() => {
       authService.clearSession();
       setSession(null);
@@ -136,12 +113,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used inside an AuthProvider.');
-  }
-  return ctx;
 }

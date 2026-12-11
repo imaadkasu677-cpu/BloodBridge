@@ -21,16 +21,16 @@ export function SchemaAuditModal({
         {SCHEMA_FINDINGS.map((item) => (
           <div
             key={item.id}
-            className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+            className="rounded-xl border border-white/10 bg-[#18181D] p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-slate-800">{item.table}</span>
+              <span className="font-mono text-xs font-semibold text-[#D94F70]">{item.table}</span>
               <StatusBadge value={item.severity === 'High' ? 'High' : item.severity === 'Medium' ? 'Pending' : 'Scheduled'} />
             </div>
-            <h3 className="mt-1.5 text-sm font-semibold text-slate-900">{item.title}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">{item.detail}</p>
-            <p className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
-              <span className="font-semibold text-slate-900">Handling: </span>
+            <h3 className="mt-1.5 text-sm font-semibold text-[#F5E9ED]">{item.title}</h3>
+            <p className="mt-1 text-xs leading-relaxed text-[#B8AAB0]">{item.detail}</p>
+            <p className="mt-2 rounded-lg border border-white/10 bg-[#242027] px-3 py-2 text-xs text-[#B8AAB0]">
+              <span className="font-semibold text-[#F5E9ED]">Handling: </span>
               {item.handling}
             </p>
           </div>
