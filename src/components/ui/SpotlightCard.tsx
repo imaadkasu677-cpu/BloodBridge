@@ -15,8 +15,8 @@ export interface SpotlightCardProps {
  */
 export function SpotlightCard({
   children,
-  spotlightColor = 'rgba(217, 79, 112, 0.22)',
-  secondaryGlowColor = 'rgba(139, 30, 63, 0.24)',
+  spotlightColor = 'rgba(255, 79, 135, 0.22)',
+  secondaryGlowColor = 'rgba(255, 79, 135, 0.24)',
   className = '',
   ambientGlow = true,
 }: SpotlightCardProps) {
@@ -49,7 +49,7 @@ export function SpotlightCard({
       {ambientGlow && (
         <div
           aria-hidden="true"
-          className="bb-spotlight-aura pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(139,30,63,0.4)_0%,transparent_70%)] blur-2xl"
+          className="bb-spotlight-aura pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(255,79,135,0.4)_0%,transparent_70%)] blur-2xl"
         />
       )}
 

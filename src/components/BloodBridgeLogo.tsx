@@ -28,7 +28,7 @@ export function BloodBridgeLogo({
   return (
     <div className={`inline-flex items-center gap-3 ${className}`}>
       <div
-        className={`relative flex shrink-0 items-center justify-center rounded-xl border border-[#D94F70]/35 bg-gradient-to-br from-[#242027] to-[#18181D] shadow-md shadow-[#8B1E3F]/25 ${ICON_SIZES[size]}`}
+        className={`relative flex shrink-0 items-center justify-center rounded-xl border border-[#FF4F87]/35 bg-gradient-to-br from-[#102B30] to-[#10343A] shadow-md shadow-[#FF4F87]/25 ${ICON_SIZES[size]}`}
       >
         <svg
           viewBox="0 0 36 36"
@@ -38,12 +38,12 @@ export function BloodBridgeLogo({
         >
           <defs>
             <linearGradient id={gradId} x1="4" y1="6" x2="32" y2="28" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#8B1E3F" />
-              <stop offset="100%" stopColor="#D94F70" />
+              <stop offset="0%" stopColor="#FF4F87" />
+              <stop offset="100%" stopColor="#FF4F87" />
             </linearGradient>
             <linearGradient id={dropGradId} x1="18" y1="6" x2="18" y2="22" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#D94F70" />
-              <stop offset="100%" stopColor="#8B1E3F" />
+              <stop offset="0%" stopColor="#FF4F87" />
+              <stop offset="100%" stopColor="#FF4F87" />
             </linearGradient>
           </defs>
           {/* Bridge Arch */}
@@ -56,14 +56,14 @@ export function BloodBridgeLogo({
           {/* Suspension Cables */}
           <path
             d="M10.5 25.5V18.8M25.5 25.5V18.8"
-            stroke="#B8AAB0"
+            stroke="#B4C8C9"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
           {/* Bridge Deck */}
           <path
             d="M3.5 25.5H32.5"
-            stroke="#F5E9ED"
+            stroke="#F1F5F9"
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -71,12 +71,12 @@ export function BloodBridgeLogo({
           <path
             d="M18 6.2C18 6.2 13 12 13 15.8C13 18.6 15.24 20.8 18 20.8C20.76 20.8 23 18.6 23 15.8C23 12 18 6.2 18 6.2Z"
             fill={`url(#${dropGradId})`}
-            stroke="#F5E9ED"
+            stroke="#F1F5F9"
             strokeWidth="1.35"
           />
           <path
             d="M16 15.9C16 17.1 16.85 18 17.9 18.25"
-            stroke="#F5E9ED"
+            stroke="#F1F5F9"
             strokeWidth="1.3"
             strokeLinecap="round"
           />
@@ -85,11 +85,11 @@ export function BloodBridgeLogo({
 
       {showText && (
         <div className="min-w-0">
-          <span className="block text-sm font-bold tracking-tight text-[#F5E9ED]">
-            Blood<span className="text-[#D94F70]">Bridge</span>
+          <span className="block text-sm font-bold tracking-tight text-[#F1F5F9]">
+            Blood<span className="text-[#FF4F87]">Bridge</span>
           </span>
           {showTagline && (
-            <span className="block truncate text-[11px] font-medium text-[#B8AAB0]">
+            <span className="block truncate text-[11px] font-medium text-[#B4C8C9]">
               {tagline}
             </span>
           )}

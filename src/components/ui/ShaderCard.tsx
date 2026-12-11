@@ -70,11 +70,11 @@ const FRAGMENT_SHADER = `
     float edgeAura = smoothstep(0.25, 0.95, turbulence) * (0.45 + 0.55 * (1.0 - uv.y));
     float flame = clamp(verticalFade * radial * (0.85 + turbulence * 1.15) + edgeAura * 0.35, 0.0, 1.0);
 
-    // BloodBridge charcoal + burgundy + rose + ember core palette
-    vec3 bg = vec3(0.063, 0.063, 0.078);       // #101014
-    vec3 burgundy = vec3(0.545, 0.118, 0.247); // #8B1E3F
-    vec3 rose = vec3(0.851, 0.310, 0.439);     // #D94F70
-    vec3 ember = vec3(0.980, 0.870, 0.910);    // luminous highlight
+    // BloodBridge dark teal, electric pink, and mint palette
+    vec3 bg = vec3(0.027, 0.110, 0.125);       // #071C20
+    vec3 burgundy = vec3(0.063, 0.204, 0.227); // #10343A
+    vec3 rose = vec3(1.000, 0.310, 0.529);     // #FF4F87
+    vec3 ember = vec3(0.000, 0.749, 0.651);    // #00BFA6
 
     vec3 col = mix(bg, burgundy, smoothstep(0.08, 0.48, flame));
     col = mix(col, rose, smoothstep(0.42, 0.78, flame));
@@ -228,13 +228,13 @@ export function ShaderCard({
         aria-hidden="true"
         className="pointer-events-none absolute -inset-3 -z-0 overflow-hidden rounded-3xl opacity-90 blur-xl"
       >
-        <div className="bb-shader-flame absolute -bottom-10 left-1/2 h-64 w-[115%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_bottom,rgba(217,79,112,0.72)_0%,rgba(139,30,63,0.62)_48%,transparent_76%)]" />
+        <div className="bb-shader-flame absolute -bottom-10 left-1/2 h-64 w-[115%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_bottom,rgba(255,79,135,0.72)_0%,rgba(255,79,135,0.62)_48%,transparent_76%)]" />
       </div>
 
       {/* Real-time WebGL GLSL Flame Shader + CSS fallback layer */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl bg-[#18181D]"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl bg-[#10343A]"
       >
         <canvas
           ref={canvasRef}
@@ -244,15 +244,15 @@ export function ShaderCard({
         />
         {!webglActive && (
           <>
-            <div className="bb-shader-flame absolute -bottom-14 left-1/2 h-72 w-[125%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_bottom,rgba(217,79,112,0.65)_0%,rgba(139,30,63,0.48)_45%,transparent_74%)] blur-2xl" />
-            <div className="bb-shader-ember absolute -bottom-8 left-1/4 h-44 w-56 rounded-full bg-[radial-gradient(circle,rgba(245,233,237,0.28)_0%,rgba(217,79,112,0.38)_45%,transparent_72%)] blur-2xl" />
+            <div className="bb-shader-flame absolute -bottom-14 left-1/2 h-72 w-[125%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_bottom,rgba(255,79,135,0.65)_0%,rgba(255,79,135,0.48)_45%,transparent_74%)] blur-2xl" />
+            <div className="bb-shader-ember absolute -bottom-8 left-1/4 h-44 w-56 rounded-full bg-[radial-gradient(circle,rgba(241,245,249,0.28)_0%,rgba(255,79,135,0.38)_45%,transparent_72%)] blur-2xl" />
           </>
         )}
         {pointer && (
           <div
             className="absolute inset-0 transition-opacity duration-200"
             style={{
-              background: `radial-gradient(260px circle at ${pointer.x}px ${pointer.y}px, rgba(217, 79, 112, 0.25), transparent 72%)`,
+              background: `radial-gradient(260px circle at ${pointer.x}px ${pointer.y}px, rgba(255, 79, 135, 0.25), transparent 72%)`,
             }}
           />
         )}
@@ -261,12 +261,12 @@ export function ShaderCard({
       {/* Luminous border ring */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-2xl border border-[#D94F70]/45 transition-colors duration-300 group-hover:border-[#D94F70]/80"
+        className="pointer-events-none absolute inset-0 rounded-2xl border border-[#FF4F87]/45 transition-colors duration-300 group-hover:border-[#FF4F87]/80"
       />
 
       {/* Translucent charcoal card surface letting the rising flame shader glow through */}
       <div
-        className={`relative z-10 rounded-[14px] bg-[#18181D]/68 backdrop-blur-md ${innerClassName}`}
+        className={`relative z-10 rounded-[14px] bg-[#10343A]/68 backdrop-blur-md ${innerClassName}`}
       >
         {children}
       </div>

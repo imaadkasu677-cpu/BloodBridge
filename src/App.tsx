@@ -24,13 +24,13 @@ const NotFoundPage = lazy(() =>
 function PageLoader() {
   return (
     <div
-      className="flex min-h-screen items-center justify-center bg-[#101014] px-4"
+      className="flex min-h-screen items-center justify-center bg-[#071C20] px-4"
       role="status"
       aria-label="Loading application"
     >
       <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#8B1E3F]/30 border-t-[#D94F70]" />
-        <p className="text-xs font-medium text-[#B8AAB0]">Loading BloodBridge...</p>
+        <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#FF4F87]/30 border-t-[#FF4F87]" />
+        <p className="text-xs font-medium text-[#B4C8C9]">Loading BloodBridge...</p>
       </div>
     </div>
   );

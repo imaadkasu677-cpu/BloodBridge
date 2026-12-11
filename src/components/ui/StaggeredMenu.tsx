@@ -18,6 +18,8 @@ export interface StaggeredMenuItem {
   id?: string;
   label: string;
   link: string;
+  group?: string;
+  icon?: ReactNode;
   badgeCount?: number;
   ariaLabel?: string;
 }
@@ -47,19 +49,20 @@ export interface StaggeredMenuProps {
   onMenuClose?: () => void;
   footerSlot?: ReactNode;
   className?: string;
+  toggleContent?: ReactNode;
 }
 
 export function StaggeredMenu({
   position = 'left',
-  colors = ['#242027', '#8B1E3F', '#D94F70'],
+  colors = ['#102B30', '#FF4F87', '#FF4F87'],
   items,
   socialItems = [],
   displaySocials = false,
   activeId,
   displayItemNumbering = true,
-  menuButtonColor = '#F5E9ED',
-  openMenuButtonColor = '#D94F70',
-  accentColor = '#D94F70',
+  menuButtonColor = '#F1F5F9',
+  openMenuButtonColor = '#FF4F87',
+  accentColor = '#FF4F87',
   logoUrl,
   panelSubtitle = 'Connecting Donors. Saving Lives.',
   changeMenuColorOnOpen = true,
@@ -69,6 +72,7 @@ export function StaggeredMenu({
   onMenuClose,
   footerSlot,
   className = '',
+  toggleContent,
 }: StaggeredMenuProps) {
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
@@ -97,7 +101,7 @@ export function StaggeredMenu({
       const plusV = plusVRef.current;
       const icon = iconRef.current;
       const textInner = textInnerRef.current;
-      if (!panel || !plusH || !plusV || !icon || !textInner) return;
+      if (!panel) return;
 
       const preLayers = preContainer
         ? Array.from(preContainer.querySelectorAll<HTMLDivElement>('.sm-prelayer'))
@@ -109,10 +113,10 @@ export function StaggeredMenu({
       if (preContainer) {
         gsap.set(preContainer, { xPercent: 0, opacity: 1 });
       }
-      gsap.set(plusH, { transformOrigin: '50% 50%', rotate: 0 });
-      gsap.set(plusV, { transformOrigin: '50% 50%', rotate: 90 });
-      gsap.set(icon, { rotate: 0, transformOrigin: '50% 50%' });
-      gsap.set(textInner, { yPercent: 0 });
+      if (plusH) gsap.set(plusH, { transformOrigin: '50% 50%', rotate: 0 });
+      if (plusV) gsap.set(plusV, { transformOrigin: '50% 50%', rotate: 90 });
+      if (icon) gsap.set(icon, { rotate: 0, transformOrigin: '50% 50%' });
+      if (textInner) gsap.set(textInner, { yPercent: 0 });
       if (toggleBtnRef.current) gsap.set(toggleBtnRef.current, { color: menuButtonColor });
     });
     return () => ctx.revert();
@@ -321,6 +325,7 @@ export function StaggeredMenu({
       animateIcon(false);
       animateColor(false);
       animateText(false);
+      window.requestAnimationFrame(() => toggleBtnRef.current?.focus());
     }
   }, [playClose, animateIcon, animateColor, animateText, onMenuClose]);
 
@@ -342,11 +347,27 @@ export function StaggeredMenu({
 
   useEffect(() => {
     if (!open) return undefined;
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusFrame = window.requestAnimationFrame(() => {
+      panelRef.current?.querySelector<HTMLElement>('.sm-panel-item')?.focus();
+    });
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeMenu();
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')).filter((el) => el.offsetParent !== null);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = oldOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, closeMenu]);
 
   useEffect(() => {
@@ -367,7 +388,7 @@ export function StaggeredMenu({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [closeOnClickAway, open, closeMenu]);
 
-  const prelayerColors = colors && colors.length ? colors.slice(0, 3) : ['#242027', '#8B1E3F', '#D94F70'];
+  const prelayerColors = colors && colors.length ? colors.slice(0, 3) : ['#102B30', '#FF4F87', '#FF4F87'];
   const rootVars = { '--sm-accent': accentColor } as CSSProperties;
 
   const overlayContent = (
@@ -392,6 +413,7 @@ export function StaggeredMenu({
         className="staggered-menu-panel"
         aria-label="Staggered console navigation"
         aria-hidden={!open}
+        inert={!open}
       >
         <div className="sm-panel-header">
           {logoUrl ? (
@@ -399,13 +421,13 @@ export function StaggeredMenu({
               <img
                 src={logoUrl}
                 alt="BloodBridge logo"
-                className="h-8 w-8 rounded-lg border border-[#D94F70]/35 bg-[#242027] object-contain p-0.5"
+                className="h-8 w-8 rounded-lg border border-[#FF4F87]/35 bg-[#102B30] object-contain p-0.5"
               />
               <div className="min-w-0">
-                <p className="text-sm font-bold text-[#F5E9ED]">
-                  Blood<span className="text-[#D94F70]">Bridge</span>
+                <p className="text-sm font-bold text-[#F1F5F9]">
+                  Blood<span className="text-[#FF4F87]">Bridge</span>
                 </p>
-                <p className="truncate text-[11px] text-[#B8AAB0]">{panelSubtitle}</p>
+                <p className="truncate text-[11px] text-[#B4C8C9]">{panelSubtitle}</p>
               </div>
             </div>
           ) : (
@@ -415,7 +437,7 @@ export function StaggeredMenu({
           <button
             type="button"
             onClick={closeMenu}
-            className="rounded-lg p-1.5 text-[#B8AAB0] transition-colors hover:bg-white/10 hover:text-[#F5E9ED]"
+            className="rounded-lg p-1.5 text-[#B4C8C9] transition-colors hover:bg-white/10 hover:text-[#F1F5F9]"
             aria-label="Close menu"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -428,12 +450,13 @@ export function StaggeredMenu({
             role="list"
             data-numbering={displayItemNumbering || undefined}
           >
-            {items.map((item) => {
+            {items.map((item, index) => {
               const itemKey = item.id ?? item.link;
               const isActive = itemKey === activeId;
               const isAnchorOrExternal = item.link.startsWith('#') || /^https?:\/\//i.test(item.link);
               return (
                 <li key={itemKey} className="sm-panel-itemWrap">
+                  {item.group && item.group !== items[index - 1]?.group && <p className="sm-panel-group">{item.group}</p>}
                   {isAnchorOrExternal ? (
                     <a
                       href={item.link}
@@ -448,7 +471,7 @@ export function StaggeredMenu({
                       aria-label={item.ariaLabel ?? item.label}
                       tabIndex={open ? 0 : -1}
                     >
-                      <span className="sm-panel-itemLabel">{item.label}</span>
+                      <span className="sm-panel-itemLabel">{item.icon}<span>{item.label}</span></span>
                       {item.badgeCount !== undefined && (
                         <span className="sm-panel-count">{item.badgeCount}</span>
                       )}
@@ -465,7 +488,7 @@ export function StaggeredMenu({
                       aria-label={item.ariaLabel ?? item.label}
                       tabIndex={open ? 0 : -1}
                     >
-                      <span className="sm-panel-itemLabel">{item.label}</span>
+                      <span className="sm-panel-itemLabel">{item.icon}<span>{item.label}</span></span>
                       {item.badgeCount !== undefined && (
                         <span className="sm-panel-count">{item.badgeCount}</span>
                       )}
@@ -497,7 +520,9 @@ export function StaggeredMenu({
             </div>
           )}
 
-          {footerSlot && <div className="sm-panel-footer">{footerSlot}</div>}
+          {footerSlot && <div className="sm-panel-footer" onClick={(event) => {
+            if ((event.target as HTMLElement).closest('button')) closeMenu();
+          }}>{footerSlot}</div>}
         </div>
       </aside>
     </div>
@@ -519,7 +544,7 @@ export function StaggeredMenu({
         aria-controls="staggered-menu-panel"
         onClick={toggleMenu}
       >
-        <span className="sm-toggle-textWrap" aria-hidden="true">
+        {toggleContent ? <span className="sm-toggle-custom" aria-hidden="true">{toggleContent}</span> : <span className="sm-toggle-textWrap" aria-hidden="true">
           <span ref={textInnerRef} className="sm-toggle-textInner">
             {textLines.map((line, i) => (
               <span key={`${line}-${i}`} className="sm-toggle-line">
@@ -527,11 +552,11 @@ export function StaggeredMenu({
               </span>
             ))}
           </span>
-        </span>
-        <span ref={iconRef} className="sm-icon" aria-hidden="true">
+        </span>}
+        {!toggleContent && <span ref={iconRef} className="sm-icon" aria-hidden="true">
           <span ref={plusHRef} className="sm-icon-line" />
           <span ref={plusVRef} className="sm-icon-line" />
-        </span>
+        </span>}
       </button>
 
       {typeof document !== 'undefined' ? createPortal(overlayContent, document.body) : overlayContent}

@@ -32,28 +32,18 @@ function renderAt(initialRoute: string) {
 }
 
 describe('Routing, Auth Guard, Landing, Login, and 404 pages', () => {
-  it('renders the Landing Page on / with Sign In CTA, quotes, StaggeredMenu, and 3D RotatingCards', async () => {
+  it('renders the redesigned Landing Page without dashboard navigation before sign in', async () => {
     renderAt('/');
     expect(screen.getByText(/Coordinated blood bank operations/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Sign In to Console/i })).toHaveAttribute('href', '/login');
-    expect(screen.getByText(/A single pint can save three lives/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Every Drop Has The Power To Save A Life/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Be Someone's Reason To Smile/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /About BloodBridge/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Open navigation menu/i })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Show quote 2/i }));
-    expect(await screen.findByText(/Heroes do not always wear capes/i)).toBeInTheDocument();
-
-    const carousel = screen.getByRole('region', { name: /Operational capabilities carousel/i });
-    expect(carousel).toHaveAttribute('data-component', 'rotating-cards');
-    expect(screen.getByRole('button', { name: /Next capability card/i })).toBeInTheDocument();
-
-    const bento = screen.getByRole('region', { name: /BloodBridge platform bento overview/i });
-    expect(bento).toBeInTheDocument();
-    expect(screen.getByText(/Real-Time Blood Stock & Component Tracking/i)).toBeInTheDocument();
-
-    const spread = screen.getByRole('region', { name: /BloodBridge workflow card spread/i });
-    expect(spread).toHaveAttribute('data-component', 'card-spread');
-    const toggleDeckBtn = screen.getByRole('button', { name: /Hover or Tap to Spread Deck/i });
-    fireEvent.click(toggleDeckBtn);
-    expect(screen.getByRole('button', { name: /Collapse Deck/i })).toBeInTheDocument();
+    const circulation = screen.getByRole('region', { name: /Human blood circulation illustration/i });
+    expect(circulation).toHaveAttribute('data-component', 'human-circulation-card');
+    expect(screen.getByText(/Every Drop Connects/i)).toBeInTheDocument();
   });
 
   it('redirects unauthenticated access to /app/overview to /login with notice', async () => {

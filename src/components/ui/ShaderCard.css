@@ -37,13 +37,13 @@
 
 .bb-shader-card-shell {
   box-shadow:
-    0 24px 55px -16px rgba(139, 30, 63, 0.55),
+    0 24px 55px -16px rgba(255, 79, 135, 0.55),
     0 12px 30px -10px rgba(0, 0, 0, 0.75);
 }
 
 .bb-shader-card-shell:hover {
   box-shadow:
-    0 28px 65px -14px rgba(217, 79, 112, 0.52),
+    0 28px 65px -14px rgba(255, 79, 135, 0.52),
     0 16px 36px -10px rgba(0, 0, 0, 0.8);
 }
 

@@ -12,10 +12,10 @@
   gap: 0.45rem;
   border-radius: 0.5rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #242027;
+  background: #102B30;
   padding: 0.42rem 0.7rem;
   cursor: pointer;
-  color: #F5E9ED;
+  color: #F1F5F9;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
@@ -23,13 +23,21 @@
 }
 
 .sm-toggle:hover {
-  border-color: rgba(217, 79, 112, 0.45);
-  background: rgba(139, 30, 63, 0.25);
+  border-color: rgba(255, 79, 135, 0.45);
+  background: rgba(255, 79, 135, 0.25);
 }
 
 .sm-toggle:focus-visible {
-  outline: 2px solid #D94F70;
+  outline: 2px solid #FF4F87;
   outline-offset: 2px;
+}
+
+.sm-toggle-custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
 }
 
 .sm-toggle-textWrap {
@@ -128,7 +136,7 @@
   bottom: 0;
   right: 0;
   width: clamp(280px, 34vw, 410px);
-  background: #18181D;
+  background: #10343A;
   border-left: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: -12px 0 36px -12px rgba(0, 0, 0, 0.65);
   display: flex;
@@ -178,9 +186,19 @@
   overflow: hidden;
 }
 
+.sm-panel-group {
+  margin: 0.8rem 0 0.25rem;
+  padding: 0 0.6rem;
+  color: #00BFA6;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .sm-panel-item {
   position: relative;
-  color: #F5E9ED;
+  color: #F1F5F9;
   font-weight: 600;
   font-size: clamp(1.1rem, 1.8vw, 1.38rem);
   cursor: pointer;
@@ -197,8 +215,8 @@
 
 .sm-panel-item:hover,
 .sm-panel-item[data-active] {
-  color: var(--sm-accent, #D94F70);
-  background: rgba(139, 30, 63, 0.22);
+  color: var(--sm-accent, #FF4F87);
+  background: rgba(255, 79, 135, 0.22);
 }
 
 .sm-panel-itemLabel {
@@ -219,24 +237,24 @@
   font-size: 0.72rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--sm-accent, #D94F70);
+  color: var(--sm-accent, #FF4F87);
   opacity: var(--sm-num-opacity, 0);
   min-width: 1.35rem;
 }
 
 .sm-panel-count {
   border-radius: 9999px;
-  background: #242027;
+  background: #102B30;
   padding: 0.15rem 0.5rem;
   font-size: 0.7rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #B8AAB0;
+  color: #B4C8C9;
 }
 
 .sm-panel-item[data-active] .sm-panel-count {
-  background: rgba(139, 30, 63, 0.4);
-  color: #F5E9ED;
+  background: rgba(255, 79, 135, 0.4);
+  color: #F1F5F9;
 }
 
 .sm-panel-footer {
@@ -263,7 +281,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--sm-accent, #D94F70);
+  color: var(--sm-accent, #FF4F87);
 }
 
 .sm-socials-list {
@@ -279,13 +297,13 @@
 .sm-socials-link {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #B8AAB0;
+  color: #B4C8C9;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .sm-socials-link:hover {
-  color: var(--sm-accent, #D94F70);
+  color: var(--sm-accent, #FF4F87);
 }
 
 @media (max-width: 640px) {

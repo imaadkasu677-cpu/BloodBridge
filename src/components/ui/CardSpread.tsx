@@ -39,12 +39,12 @@ export function CardSpread({ cards, className = '' }: CardSpreadProps) {
         setSpreadOpen(false);
         setHoveredIdx(null);
       }}
-      className={`bb-card-spread-stage relative flex min-h-[340px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#18181D] via-[#141318] to-[#101014] px-4 py-8 sm:min-h-[370px] ${className}`}
+      className={`bb-card-spread-stage relative flex min-h-[340px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#285057]/70 bg-gradient-to-b from-[#10343A] via-[#10343A] to-[#071C20] px-4 py-8 sm:min-h-[370px] ${className}`}
     >
       {/* Subtle burgundy ambient glow behind the deck */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(139,30,63,0.34)_0%,transparent_66%)] transition-opacity duration-500 ${
+        className={`pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,79,135,0.34)_0%,transparent_66%)] transition-opacity duration-500 ${
           spreadOpen ? 'opacity-100' : 'opacity-60'
         }`}
       />
@@ -81,29 +81,29 @@ export function CardSpread({ cards, className = '' }: CardSpreadProps) {
               }}
               className={`bb-spread-card absolute flex h-[230px] w-[180px] flex-col justify-between rounded-2xl border p-4 text-left shadow-2xl shadow-black/70 sm:h-[245px] sm:w-[205px] ${
                 isHovered
-                  ? 'border-[#D94F70]/85 bg-gradient-to-br from-[#2B222F] via-[#242027] to-[#18181D] shadow-[#8B1E3F]/45'
-                  : 'border-white/15 bg-gradient-to-br from-[#242027] to-[#18181D]'
+                  ? 'border-[#FF4F87]/85 bg-gradient-to-br from-[#102B30] via-[#102B30] to-[#10343A] shadow-[#FF4F87]/45'
+                  : 'border-[#285057] bg-gradient-to-br from-[#102B30] to-[#10343A]'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-bold text-[#D94F70]">
+                  <span className="font-mono text-[11px] font-bold text-[#FF4F87]">
                     {card.step}
                   </span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D94F70]/35 bg-[#8B1E3F]/25 text-[#D94F70]">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#FF4F87]/35 bg-[#FF4F87]/25 text-[#FF4F87]">
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </div>
                 </div>
 
-                <h3 className="mt-3 text-sm font-bold leading-snug text-[#F5E9ED]">
+                <h3 className="mt-3 text-sm font-bold leading-snug text-[#F1F5F9]">
                   {card.title}
                 </h3>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#B8AAB0]">
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#B4C8C9]">
                   {card.description}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] font-medium text-[#D94F70]">
+              <div className="flex items-center justify-between border-t border-[#285057]/70 pt-2.5 text-[11px] font-medium text-[#FF4F87]">
                 <span className="truncate">{card.subtitle}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </div>
@@ -118,7 +118,7 @@ export function CardSpread({ cards, className = '' }: CardSpreadProps) {
           type="button"
           onClick={() => setSpreadOpen((prev) => !prev)}
           aria-pressed={spreadOpen}
-          className="rounded-full border border-[#D94F70]/35 bg-[#242027] px-3.5 py-1 text-[11px] font-semibold text-[#F5E9ED] transition-colors hover:border-[#D94F70] hover:bg-[#8B1E3F]/30"
+          className="rounded-full border border-[#FF4F87]/35 bg-[#102B30] px-3.5 py-1 text-[11px] font-semibold text-[#F1F5F9] transition-colors hover:border-[#FF4F87] hover:bg-[#FF4F87]/30"
         >
           {spreadOpen ? 'Collapse Deck' : 'Hover or Tap to Spread Deck'}
         </button>

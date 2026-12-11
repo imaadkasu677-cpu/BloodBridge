@@ -123,27 +123,27 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#101014] text-[#F5E9ED]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#071C20] text-[#F1F5F9]">
       <BlinkingDots columns={18} rows={12} className="fixed inset-0 opacity-45" />
       {/* Ambient Glow */}
       <motion.div
         aria-hidden="true"
         animate={{ x: [0, 26, -14, 0], y: [0, -20, 14, 0] }}
         transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none fixed -top-28 -right-24 h-80 w-80 rounded-full bg-[#8B1E3F]/25 blur-3xl"
+        className="pointer-events-none fixed -top-28 -right-24 h-80 w-80 rounded-full bg-[#FF4F87]/25 blur-3xl"
       />
       <motion.div
         aria-hidden="true"
         animate={{ x: [0, -20, 16, 0], y: [0, 18, -12, 0] }}
         transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none fixed -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#D94F70]/20 blur-3xl"
+        className="pointer-events-none fixed -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#FF4F87]/20 blur-3xl"
       />
 
       <motion.header
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 border-b border-white/10 bg-[#18181D]/90 backdrop-blur-xs"
+        className="relative z-10 border-b border-[#285057]/70 bg-[#10343A]/90 backdrop-blur-xs"
       >
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link to="/" className="inline-flex items-center">
@@ -153,13 +153,13 @@ export function RegisterPage() {
           <div className="flex items-center gap-2">
             <Link
               to="/login"
-              className="rounded-lg border border-white/15 bg-[#242027] px-3 py-1.5 text-xs font-semibold text-[#F5E9ED] transition-colors hover:border-[#D94F70]/45"
+              className="rounded-lg border border-[#285057] bg-[#102B30] px-3 py-1.5 text-xs font-semibold text-[#F1F5F9] transition-colors hover:border-[#FF4F87]/45"
             >
               Sign In
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#242027] px-3 py-1.5 text-xs font-medium text-[#B8AAB0] transition-colors hover:border-[#D94F70]/45 hover:text-[#F5E9ED]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#285057] bg-[#102B30] px-3 py-1.5 text-xs font-medium text-[#B4C8C9] transition-colors hover:border-[#FF4F87]/45 hover:text-[#F1F5F9]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back to Home
@@ -190,24 +190,24 @@ export function RegisterPage() {
                 initial={{ scale: 0.6, rotate: -14, opacity: 0 }}
                 animate={{ scale: 1, rotate: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 0.1 }}
-                className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#D94F70]/35 bg-[#8B1E3F]/25 text-[#D94F70]"
+                className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#FF4F87]/35 bg-[#FF4F87]/25 text-[#FF4F87]"
               >
                 <UserPlus className="h-5 w-5" aria-hidden="true" />
               </motion.div>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#18181D] px-2.5 py-1 text-[11px] font-medium text-[#F5E9ED]">
-                <PulseBeacon className="bg-[#D94F70]" />
-                <Database className="h-3 w-3 text-[#D94F70]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#285057]/70 bg-[#10343A] px-2.5 py-1 text-[11px] font-medium text-[#F1F5F9]">
+                <PulseBeacon className="bg-[#FF4F87]" />
+                <Database className="h-3 w-3 text-[#FF4F87]" aria-hidden="true" />
                 {seedEnabled ? 'Seed Mode Enabled' : 'Live Backend Auth'}
               </span>
             </div>
 
             <StaggerGrid>
               <StaggerItem>
-                <h1 className="mt-4 text-xl font-bold text-[#F5E9ED]">
+                <h1 className="mt-4 text-xl font-bold text-[#F1F5F9]">
                   Create BloodBridge Account
                 </h1>
-                <p className="mt-1 text-xs leading-relaxed text-[#B8AAB0]">
+                <p className="mt-1 text-xs leading-relaxed text-[#B4C8C9]">
                   {seedEnabled
                     ? 'Connecting Donors. Saving Lives. Register a local demo operator profile to access the console.'
                     : `Registering against ${API_CONFIG.baseUrl || 'configured backend API'}.`}
@@ -223,9 +223,9 @@ export function RegisterPage() {
                     exit={{ opacity: 0, y: -8, height: 0 }}
                     transition={{ duration: 0.22 }}
                     role="alert"
-                    className="mt-4 flex items-start gap-2 overflow-hidden rounded-lg border border-[#D94F70]/45 bg-[#8B1E3F]/25 px-3 py-2.5 text-xs text-[#F5E9ED]"
+                    className="mt-4 flex items-start gap-2 overflow-hidden rounded-lg border border-[#FF4F87]/45 bg-[#FF4F87]/25 px-3 py-2.5 text-xs text-[#F1F5F9]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D94F70]" aria-hidden="true" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4F87]" aria-hidden="true" />
                     <span>{submitError}</span>
                   </motion.div>
                 )}
@@ -235,8 +235,8 @@ export function RegisterPage() {
                 <StaggerItem>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="register-name" className="block text-xs font-semibold text-[#F5E9ED]">
-                        Full Name <span className="text-[#D94F70]">*</span>
+                      <label htmlFor="register-name" className="block text-xs font-semibold text-[#F1F5F9]">
+                        Full Name <span className="text-[#FF4F87]">*</span>
                       </label>
                       <input
                         id="register-name"
@@ -249,26 +249,26 @@ export function RegisterPage() {
                         }}
                         placeholder="Dr. Ananya Rao"
                         aria-invalid={Boolean(fieldErrors.name)}
-                        className={`mt-1 w-full rounded-lg border bg-[#18181D] px-3 py-2 text-sm text-[#F5E9ED] transition-all placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none ${
-                          fieldErrors.name ? 'border-[#D94F70]' : 'border-white/15'
+                        className={`mt-1 w-full rounded-lg border bg-[#10343A] px-3 py-2 text-sm text-[#F1F5F9] transition-all placeholder:text-[#B4C8C9]/55 focus:border-[#FF4F87] focus:ring-2 focus:ring-[#FF4F87]/25 focus:outline-none ${
+                          fieldErrors.name ? 'border-[#FF4F87]' : 'border-[#285057]'
                         }`}
                       />
                       {fieldErrors.name && (
-                        <p role="alert" className="mt-1 text-[11px] font-medium text-[#D94F70]">
+                        <p role="alert" className="mt-1 text-[11px] font-medium text-[#FF4F87]">
                           {fieldErrors.name}
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="register-role" className="block text-xs font-semibold text-[#F5E9ED]">
-                        Role <span className="text-[#D94F70]">*</span>
+                      <label htmlFor="register-role" className="block text-xs font-semibold text-[#F1F5F9]">
+                        Role <span className="text-[#FF4F87]">*</span>
                       </label>
                       <select
                         id="register-role"
                         value={role}
                         onChange={(e) => setRole(e.target.value as 'Coordinator' | 'Administrator')}
-                        className="mt-1 w-full rounded-lg border border-white/15 bg-[#18181D] px-3 py-2 text-sm text-[#F5E9ED] focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-[#285057] bg-[#10343A] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#FF4F87] focus:ring-2 focus:ring-[#FF4F87]/25 focus:outline-none"
                       >
                         <option value="Coordinator">Coordinator</option>
                         <option value="Administrator">Administrator</option>
@@ -279,8 +279,8 @@ export function RegisterPage() {
 
                 <StaggerItem>
                   <div>
-                    <label htmlFor="register-email" className="block text-xs font-semibold text-[#F5E9ED]">
-                      Work Email <span className="text-[#D94F70]">*</span>
+                    <label htmlFor="register-email" className="block text-xs font-semibold text-[#F1F5F9]">
+                      Work Email <span className="text-[#FF4F87]">*</span>
                     </label>
                     <input
                       id="register-email"
@@ -293,12 +293,12 @@ export function RegisterPage() {
                       }}
                       placeholder="coordinator@hospital.org"
                       aria-invalid={Boolean(fieldErrors.email)}
-                      className={`mt-1 w-full rounded-lg border bg-[#18181D] px-3 py-2 text-sm text-[#F5E9ED] transition-all placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none ${
-                        fieldErrors.email ? 'border-[#D94F70]' : 'border-white/15'
+                      className={`mt-1 w-full rounded-lg border bg-[#10343A] px-3 py-2 text-sm text-[#F1F5F9] transition-all placeholder:text-[#B4C8C9]/55 focus:border-[#FF4F87] focus:ring-2 focus:ring-[#FF4F87]/25 focus:outline-none ${
+                        fieldErrors.email ? 'border-[#FF4F87]' : 'border-[#285057]'
                       }`}
                     />
                     {fieldErrors.email && (
-                      <p role="alert" className="mt-1 text-[11px] font-medium text-[#D94F70]">
+                      <p role="alert" className="mt-1 text-[11px] font-medium text-[#FF4F87]">
                         {fieldErrors.email}
                       </p>
                     )}
@@ -307,8 +307,8 @@ export function RegisterPage() {
 
                 <StaggerItem>
                   <div>
-                    <label htmlFor="register-facility" className="block text-xs font-semibold text-[#F5E9ED]">
-                      Facility / Blood Bank <span className="text-[#D94F70]">*</span>
+                    <label htmlFor="register-facility" className="block text-xs font-semibold text-[#F1F5F9]">
+                      Facility / Blood Bank <span className="text-[#FF4F87]">*</span>
                     </label>
                     <input
                       id="register-facility"
@@ -320,12 +320,12 @@ export function RegisterPage() {
                       }}
                       placeholder="Life Care Blood Bank — Mumbai"
                       aria-invalid={Boolean(fieldErrors.facility)}
-                      className={`mt-1 w-full rounded-lg border bg-[#18181D] px-3 py-2 text-sm text-[#F5E9ED] transition-all placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none ${
-                        fieldErrors.facility ? 'border-[#D94F70]' : 'border-white/15'
+                      className={`mt-1 w-full rounded-lg border bg-[#10343A] px-3 py-2 text-sm text-[#F1F5F9] transition-all placeholder:text-[#B4C8C9]/55 focus:border-[#FF4F87] focus:ring-2 focus:ring-[#FF4F87]/25 focus:outline-none ${
+                        fieldErrors.facility ? 'border-[#FF4F87]' : 'border-[#285057]'
                       }`}
                     />
                     {fieldErrors.facility && (
-                      <p role="alert" className="mt-1 text-[11px] font-medium text-[#D94F70]">
+                      <p role="alert" className="mt-1 text-[11px] font-medium text-[#FF4F87]">
                         {fieldErrors.facility}
                       </p>
                     )}
@@ -335,8 +335,8 @@ export function RegisterPage() {
                 <StaggerItem>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="register-password" className="block text-xs font-semibold text-[#F5E9ED]">
-                        Password <span className="text-[#D94F70]">*</span>
+                      <label htmlFor="register-password" className="block text-xs font-semibold text-[#F1F5F9]">
+                        Password <span className="text-[#FF4F87]">*</span>
                       </label>
                       <div className="relative mt-1">
                         <input
@@ -350,29 +350,29 @@ export function RegisterPage() {
                           }}
                           placeholder="Min 8 characters"
                           aria-invalid={Boolean(fieldErrors.password)}
-                          className={`w-full rounded-lg border bg-[#18181D] py-2 pr-9 pl-3 text-sm text-[#F5E9ED] transition-all placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none ${
-                            fieldErrors.password ? 'border-[#D94F70]' : 'border-white/15'
+                          className={`w-full rounded-lg border bg-[#10343A] py-2 pr-9 pl-3 text-sm text-[#F1F5F9] transition-all placeholder:text-[#B4C8C9]/55 focus:border-[#FF4F87] focus:ring-2 focus:ring-[#FF4F87]/25 focus:outline-none ${
+                            fieldErrors.password ? 'border-[#FF4F87]' : 'border-[#285057]'
                           }`}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
-                          className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[#B8AAB0] transition-colors hover:text-[#F5E9ED]"
+                          className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[#B4C8C9] transition-colors hover:text-[#F1F5F9]"
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
                       {fieldErrors.password && (
-                        <p role="alert" className="mt-1 text-[11px] font-medium text-[#D94F70]">
+                        <p role="alert" className="mt-1 text-[11px] font-medium text-[#FF4F87]">
                           {fieldErrors.password}
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="register-confirm" className="block text-xs font-semibold text-[#F5E9ED]">
-                        Confirm Password <span className="text-[#D94F70]">*</span>
+                      <label htmlFor="register-confirm" className="block text-xs font-semibold text-[#F1F5F9]">
+                        Confirm Password <span className="text-[#FF4F87]">*</span>
                       </label>
                       <input
                         id="register-confirm"
@@ -385,12 +385,12 @@ export function RegisterPage() {
                         }}
                         placeholder="Re-enter password"
                         aria-invalid={Boolean(fieldErrors.confirmPassword)}
-                        className={`mt-1 w-full rounded-lg border bg-[#18181D] px-3 py-2 text-sm text-[#F5E9ED] transition-all placeholder:text-[#B8AAB0]/55 focus:border-[#D94F70] focus:ring-2 focus:ring-[#D94F70]/25 focus:outline-none ${
-                          fieldErrors.confirmPassword ? 'border-[#D94F70]' : 'border-white/15'
+                        className={`mt-1 w-full rounded-lg border bg-[#10343A] px-3 py-2 text-sm text-[#F1F5F9] transition-all placeholder:text-[#B4C8C9]/55 focus:border-[#FF4F87] focus:ring-2 focus:ring-[#FF4F87]/25 focus:outline-none ${
+                          fieldErrors.confirmPassword ? 'border-[#FF4F87]' : 'border-[#285057]'
                         }`}
                       />
                       {fieldErrors.confirmPassword && (
-                        <p role="alert" className="mt-1 text-[11px] font-medium text-[#D94F70]">
+                        <p role="alert" className="mt-1 text-[11px] font-medium text-[#FF4F87]">
                           {fieldErrors.confirmPassword}
                         </p>
                       )}
@@ -404,7 +404,7 @@ export function RegisterPage() {
                     disabled={submitting}
                     whileHover={{ y: -2, scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#8B1E3F] to-[#D94F70] px-4 py-2.5 text-sm font-semibold text-[#F5E9ED] shadow-lg shadow-[#8B1E3F]/30 transition-opacity hover:opacity-95 disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#FF4F87] to-[#FF4F87] px-4 py-2.5 text-sm font-semibold text-[#F1F5F9] shadow-lg shadow-[#FF4F87]/30 transition-opacity hover:opacity-95 disabled:opacity-60"
                   >
                     {submitting ? (
                       <>
@@ -421,9 +421,9 @@ export function RegisterPage() {
                 </StaggerItem>
               </form>
 
-              <p className="mt-5 border-t border-white/10 pt-4 text-center text-xs text-[#B8AAB0]">
+              <p className="mt-5 border-t border-[#285057]/70 pt-4 text-center text-xs text-[#B4C8C9]">
                 Already have an account?{' '}
-                <Link to="/login" className="font-semibold text-[#D94F70] hover:text-[#F5E9ED]">
+                <Link to="/login" className="font-semibold text-[#FF4F87] hover:text-[#F1F5F9]">
                   Sign In
                 </Link>
               </p>

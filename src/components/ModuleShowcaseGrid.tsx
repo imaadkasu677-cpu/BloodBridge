@@ -107,7 +107,7 @@ export function ModuleShowcaseGrid() {
                 setActiveIndex(idx);
               }}
               onBlur={() => setPaused(false)}
-              className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#242027] to-[#18181D] px-4 py-3.5 shadow-md shadow-black/25 transition-all duration-200 hover:border-[#D94F70]/55 hover:shadow-lg hover:shadow-[#8B1E3F]/30"
+              className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-[#285057]/70 bg-gradient-to-br from-[#102B30] to-[#10343A] px-4 py-3.5 shadow-md shadow-black/25 transition-all duration-200 hover:border-[#FF4F87]/55 hover:shadow-lg hover:shadow-[#FF4F87]/30"
             >
               {/* Gliding spring highlight ring across the 12 modules */}
               {isHighlighted && (
@@ -115,7 +115,7 @@ export function ModuleShowcaseGrid() {
                   layoutId="module-active-ring"
                   transition={{ type: 'spring', stiffness: 360, damping: 30 }}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-xl border-2 border-[#D94F70]/75 bg-[#8B1E3F]/20 shadow-[inset_0_0_24px_rgba(139,30,63,0.35)]"
+                  className="pointer-events-none absolute inset-0 rounded-xl border-2 border-[#FF4F87]/75 bg-[#FF4F87]/20 shadow-[inset_0_0_24px_rgba(255,79,135,0.35)]"
                 />
               )}
 
@@ -125,7 +125,7 @@ export function ModuleShowcaseGrid() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 transition-opacity duration-200"
                   style={{
-                    background: `radial-gradient(200px circle at ${spot.x}px ${spot.y}px, rgba(217, 79, 112, 0.24), rgba(139, 30, 63, 0.2) 45%, transparent 72%)`,
+                    background: `radial-gradient(200px circle at ${spot.x}px ${spot.y}px, rgba(255, 79, 135, 0.24), rgba(255, 79, 135, 0.2) 45%, transparent 72%)`,
                   }}
                 />
               )}
@@ -136,8 +136,8 @@ export function ModuleShowcaseGrid() {
                   transition={{ duration: 0.45 }}
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                     isHighlighted
-                      ? 'border-[#D94F70]/50 bg-gradient-to-br from-[#8B1E3F] to-[#D94F70] text-[#F5E9ED] shadow-md shadow-[#8B1E3F]/30'
-                      : 'border-[#8B1E3F]/35 bg-[#18181D] text-[#D94F70] group-hover:bg-gradient-to-br group-hover:from-[#8B1E3F] group-hover:to-[#D94F70] group-hover:text-[#F5E9ED]'
+                      ? 'border-[#FF4F87]/50 bg-gradient-to-br from-[#FF4F87] to-[#FF4F87] text-[#F1F5F9] shadow-md shadow-[#FF4F87]/30'
+                      : 'border-[#FF4F87]/35 bg-[#10343A] text-[#FF4F87] group-hover:bg-gradient-to-br group-hover:from-[#FF4F87] group-hover:to-[#FF4F87] group-hover:text-[#F1F5F9]'
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -145,20 +145,20 @@ export function ModuleShowcaseGrid() {
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-semibold text-[#F5E9ED]">{mod.name}</p>
-                    <span className="hidden rounded bg-[#18181D] px-1.5 py-0.5 text-[10px] font-medium text-[#B8AAB0] sm:inline-block">
+                    <p className="truncate text-sm font-semibold text-[#F1F5F9]">{mod.name}</p>
+                    <span className="hidden rounded bg-[#10343A] px-1.5 py-0.5 text-[10px] font-medium text-[#B4C8C9] sm:inline-block">
                       {mod.category}
                     </span>
                   </div>
-                  <p className="truncate font-mono text-[11px] text-[#B8AAB0]">{mod.table}</p>
+                  <p className="truncate font-mono text-[11px] text-[#B4C8C9]">{mod.table}</p>
                 </div>
               </div>
 
               <ArrowUpRight
                 className={`relative z-10 h-4 w-4 shrink-0 transition-all duration-200 ${
                   isHighlighted
-                    ? 'translate-x-0 translate-y-0 text-[#D94F70] opacity-100'
-                    : '-translate-x-1 translate-y-1 text-[#B8AAB0] opacity-0 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-[#D94F70] group-hover:opacity-100'
+                    ? 'translate-x-0 translate-y-0 text-[#FF4F87] opacity-100'
+                    : '-translate-x-1 translate-y-1 text-[#B4C8C9] opacity-0 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-[#FF4F87] group-hover:opacity-100'
                 }`}
                 aria-hidden="true"
               />

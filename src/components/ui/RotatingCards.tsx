@@ -311,14 +311,14 @@ export function RotatingCards({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onWheel={handleWheel}
-      className={`rotating-cards-stage relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#18181D] via-[#131217] to-[#101014] px-4 py-6 outline-none ${
+      className={`rotating-cards-stage relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#285057]/70 bg-gradient-to-b from-[#10343A] via-[#10343A] to-[#071C20] px-4 py-6 outline-none ${
         draggable ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''
       } ${className}`}
     >
       {/* Subtle ambient burgundy radial backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(139,30,63,0.24),transparent_68%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,79,135,0.24),transparent_68%)]"
       />
 
       {/* 3D Ring */}
@@ -363,16 +363,16 @@ export function RotatingCards({
                   marginTop: `${-effectiveH / 2}px`,
                   transform: `rotateY(${rotY}deg) translateZ(${effectiveRadius}px)`,
                 }}
-                className={`rotating-cards-item overflow-hidden rounded-2xl border bg-[#242027] p-4 text-left shadow-2xl shadow-black/70 ${
+                className={`rotating-cards-item overflow-hidden rounded-2xl border bg-[#102B30] p-4 text-left shadow-2xl shadow-black/70 ${
                   isFront
-                    ? 'border-[#D94F70]/80 shadow-[#8B1E3F]/35'
-                    : 'border-white/10 hover:border-[#D94F70]/45'
+                    ? 'border-[#FF4F87]/80 shadow-[#FF4F87]/35'
+                    : 'border-[#285057]/70 hover:border-[#FF4F87]/45'
                 } ${cardClassName}`}
               >
                 {/* Rising luminous burgundy/rose shader flame behind card content */}
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-[#1D1922]">
-                  <div className="bb-shader-flame absolute -bottom-10 left-1/2 h-40 w-[135%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_bottom,rgba(217,79,112,0.52)_0%,rgba(139,30,63,0.42)_45%,transparent_76%)] blur-xl" />
-                  <div className="bb-shader-ember absolute -bottom-6 left-1/3 h-24 w-32 rounded-full bg-[radial-gradient(circle,rgba(245,233,237,0.18)_0%,rgba(217,79,112,0.28)_50%,transparent_74%)] blur-lg" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-[#102B30]">
+                  <div className="bb-shader-flame absolute -bottom-10 left-1/2 h-40 w-[135%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_bottom,rgba(255,79,135,0.52)_0%,rgba(255,79,135,0.42)_45%,transparent_76%)] blur-xl" />
+                  <div className="bb-shader-ember absolute -bottom-6 left-1/3 h-24 w-32 rounded-full bg-[radial-gradient(circle,rgba(241,245,249,0.18)_0%,rgba(255,79,135,0.28)_50%,transparent_74%)] blur-lg" />
                 </div>
 
                 {card.content ? (
@@ -391,23 +391,23 @@ export function RotatingCards({
                       <>
                         <div>
                           {card.badge && (
-                            <span className="inline-flex items-center rounded-full border border-[#D94F70]/45 bg-[#8B1E3F]/30 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#F5E9ED] uppercase">
+                            <span className="inline-flex items-center rounded-full border border-[#FF4F87]/45 bg-[#FF4F87]/30 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#F1F5F9] uppercase">
                               {card.badge}
                             </span>
                           )}
-                          <h3 className="mt-3 text-sm font-bold leading-snug tracking-tight text-[#F5E9ED] sm:text-base">
+                          <h3 className="mt-3 text-sm font-bold leading-snug tracking-tight text-[#F1F5F9] sm:text-base">
                             {card.title}
                           </h3>
                           {card.description && (
-                            <p className="mt-2 text-xs leading-relaxed text-[#B8AAB0]">
+                            <p className="mt-2 text-xs leading-relaxed text-[#B4C8C9]">
                               {card.description}
                             </p>
                           )}
                         </div>
                         {card.subtitle && (
-                          <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] font-medium text-[#D94F70]">
+                          <div className="flex items-center justify-between border-t border-[#285057]/70 pt-2.5 text-[11px] font-medium text-[#FF4F87]">
                             <span className="truncate">{card.subtitle}</span>
-                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#D94F70]" />
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#FF4F87]" />
                           </div>
                         )}
                       </>
@@ -422,22 +422,22 @@ export function RotatingCards({
 
       {/* Bottom Controls & Active Caption */}
       {activeCard && (
-        <div className="relative z-10 mt-2 flex w-full max-w-xl items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#18181D]/90 px-3.5 py-2 backdrop-blur-xs">
+        <div className="relative z-10 mt-2 flex w-full max-w-xl items-center justify-between gap-3 rounded-xl border border-[#285057]/70 bg-[#10343A]/90 px-3.5 py-2 backdrop-blur-xs">
           <button
             type="button"
             onClick={() => stepBy(-1)}
             aria-label="Previous capability card"
-            className="rounded-lg border border-white/10 bg-[#242027] p-1.5 text-[#F5E9ED] transition-colors hover:border-[#D94F70]/50 hover:text-[#D94F70]"
+            className="rounded-lg border border-[#285057]/70 bg-[#102B30] p-1.5 text-[#F1F5F9] transition-colors hover:border-[#FF4F87]/50 hover:text-[#FF4F87]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
 
           <div className="min-w-0 flex-1 text-center">
-            <p className="truncate text-xs font-semibold text-[#F5E9ED] sm:text-sm">
+            <p className="truncate text-xs font-semibold text-[#F1F5F9] sm:text-sm">
               {activeCard.title}
             </p>
             {activeCard.subtitle && (
-              <p className="truncate text-[11px] font-medium text-[#D94F70]">
+              <p className="truncate text-[11px] font-medium text-[#FF4F87]">
                 {activeCard.subtitle} • {activeIndex + 1}/{count}
               </p>
             )}
@@ -447,7 +447,7 @@ export function RotatingCards({
             type="button"
             onClick={() => stepBy(1)}
             aria-label="Next capability card"
-            className="rounded-lg border border-white/10 bg-[#242027] p-1.5 text-[#F5E9ED] transition-colors hover:border-[#D94F70]/50 hover:text-[#D94F70]"
+            className="rounded-lg border border-[#285057]/70 bg-[#102B30] p-1.5 text-[#F1F5F9] transition-colors hover:border-[#FF4F87]/50 hover:text-[#FF4F87]"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>

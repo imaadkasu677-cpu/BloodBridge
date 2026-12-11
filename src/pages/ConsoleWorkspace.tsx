@@ -60,11 +60,11 @@ interface RouteFilterState {
 function SectionLoadingFallback() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading section">
-      <div className="h-24 animate-pulse rounded-xl border border-white/10 bg-[#242027]" />
+      <div className="h-24 animate-pulse rounded-xl border border-[#285057]/70 bg-[#102B30]" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="h-28 animate-pulse rounded-xl border border-white/10 bg-[#242027]" />
-        <div className="h-28 animate-pulse rounded-xl border border-white/10 bg-[#242027]" />
-        <div className="h-28 animate-pulse rounded-xl border border-white/10 bg-[#242027]" />
+        <div className="h-28 animate-pulse rounded-xl border border-[#285057]/70 bg-[#102B30]" />
+        <div className="h-28 animate-pulse rounded-xl border border-[#285057]/70 bg-[#102B30]" />
+        <div className="h-28 animate-pulse rounded-xl border border-[#285057]/70 bg-[#102B30]" />
       </div>
     </div>
   );
@@ -187,6 +187,7 @@ export function ConsoleWorkspace() {
         activeSection={section}
         onSelectSection={(s) => handleNavigate(s)}
         navItems={navItems}
+        notificationCount={db.requests.filter((request) => request.request_status === 'Pending').length}
         sourceLabel={serviceConfig.sourceLabel}
         seedEnabled={serviceConfig.seedEnabled}
         simulateError={simulateError}

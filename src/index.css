@@ -3,13 +3,14 @@
 @layer base {
   :root {
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --bb-bg-main: #101014;
-    --bb-bg-secondary: #18181D;
-    --bb-bg-card: #242027;
-    --bb-primary: #8B1E3F;
-    --bb-accent: #D94F70;
-    --bb-text-main: #F5E9ED;
-    --bb-text-secondary: #B8AAB0;
+    --bb-bg-main: #071C20;
+    --bb-bg-secondary: #10343A;
+    --bb-bg-card: #102B30;
+    --bb-primary: #FF4F87;
+    --bb-accent: #00BFA6;
+    --bb-border: #285057;
+    --bb-text-main: #F1F5F9;
+    --bb-text-secondary: #B4C8C9;
     color-scheme: dark;
   }
 
@@ -28,7 +29,7 @@
 
   /* Accessible visible focus states for keyboard navigation */
   :focus-visible {
-    outline: 2px solid #D94F70;
+    outline: 2px solid var(--bb-primary);
     outline-offset: 2px;
   }
 }
@@ -44,16 +45,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #18181D;
+  background: var(--bb-bg-secondary);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #3A323F;
+  background: var(--bb-border);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8B1E3F;
+  background: var(--bb-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

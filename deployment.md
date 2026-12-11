@@ -46,7 +46,7 @@ redline-emergency-blood-bank/
 ├── src/
 │   ├── components/
 │   │   ├── layout/AppShell.tsx     # Responsive sidebar, staggered mobile drawer, header
-│   │   ├── ui/                     # Badge, BentoGrid, BlinkingDots, CardSpread, DataTable, MaskedHeading, Modal, MotionPrimitives, RotatingCards, ShaderCard, SpotlightCard, StaggeredMenu, VaporType
+│   │   ├── ui/                     # Badge, BentoGrid, BlinkingDots, CardSpread, DataTable, HumanCirculationCard, MaskedHeading, Modal, MotionPrimitives, RotatingCards, ShaderCard, SpotlightCard, StaggeredMenu, VaporType
 │   │   ├── BloodBridgeLogo.tsx     # Custom SVG BloodBridge logo & tagline lockup
 │   │   ├── EntityDetailDrawer.tsx  # Foreign-key relationship inspector
 │   │   ├── EntityFormModal.tsx     # Schema-validated create/edit forms

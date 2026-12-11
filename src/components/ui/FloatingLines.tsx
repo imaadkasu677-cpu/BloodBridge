@@ -36,10 +36,10 @@ export function FloatingLines({ className = '', cursorRef }: FloatingLinesProps)
 
       context.clearRect(0, 0, width, height);
       const gradient = context.createLinearGradient(0, 0, width, 0);
-      gradient.addColorStop(0, 'rgba(139, 30, 63, 0.12)');
+      gradient.addColorStop(0, 'rgba(255, 79, 135, 0.12)');
       gradient.addColorStop(0.38, 'rgba(165, 42, 72, 0.38)');
-      gradient.addColorStop(0.68, 'rgba(217, 79, 112, 0.58)');
-      gradient.addColorStop(1, 'rgba(139, 30, 63, 0.15)');
+      gradient.addColorStop(0.68, 'rgba(255, 79, 135, 0.58)');
+      gradient.addColorStop(1, 'rgba(255, 79, 135, 0.15)');
 
       const cursor = cursorRef.current;
       const cursorX = cursor ? cursor.x * width : 0;
@@ -77,7 +77,7 @@ export function FloatingLines({ className = '', cursorRef }: FloatingLinesProps)
         context.strokeStyle = gradient;
         context.globalAlpha = 0.52 + Math.sin(line * 0.7) * 0.12;
         context.lineWidth = line % 5 === 2 ? 1.5 : 0.85;
-        context.shadowColor = '#D94F70';
+        context.shadowColor = '#FF4F87';
         context.shadowBlur = line % 5 === 2 ? 9 : 0;
         context.stroke();
       }
@@ -86,8 +86,8 @@ export function FloatingLines({ className = '', cursorRef }: FloatingLinesProps)
       context.shadowBlur = 0;
       if (cursor) {
         const glow = context.createRadialGradient(cursorX, cursorY, 0, cursorX, cursorY, 150);
-        glow.addColorStop(0, 'rgba(217, 79, 112, 0.1)');
-        glow.addColorStop(1, 'rgba(217, 79, 112, 0)');
+        glow.addColorStop(0, 'rgba(255, 79, 135, 0.1)');
+        glow.addColorStop(1, 'rgba(255, 79, 135, 0)');
         context.fillStyle = glow;
         context.fillRect(0, 0, width, height);
       }

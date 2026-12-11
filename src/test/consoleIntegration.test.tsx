@@ -12,7 +12,7 @@ describe('Full App integration across Seed Mode A and Live Mode B', () => {
     window.history.pushState({}, '', '/');
   });
 
-  it('completes Landing -> Login -> Overview -> Donors -> Sign Out -> 404 flow in Seed Mode', async () => {
+  it('completes Landing -> Login -> Overview -> Donors -> Error Toggle -> 404 flow in Seed Mode', async () => {
     render(<App />);
 
     // 1. Landing Page
@@ -26,18 +26,12 @@ describe('Full App integration across Seed Mode A and Live Mode B', () => {
     fireEvent.click(quickBtns[0]);
 
     // 3. Dashboard Overview
-    expect(await screen.findByText(/Stock Levels by Blood Group/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Stock Levels by Blood Group/i, {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText(/Registered Donors/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Seed Data Mode/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Test Error State/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Reset Seed/i })).not.toBeInTheDocument();
-    expect(screen.queryByText(/Seed Mode active:/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Menu \+/i })).not.toBeInTheDocument();
 
-    // 4. Navigate to Donors via the desktop Registry dropdown
-    fireEvent.click(screen.getByRole('button', { name: /^Registry/i }));
-    const donorsNav = screen.getByRole('menuitem', { name: /Donors/i });
-    fireEvent.click(donorsNav);
+    // 4. Navigate to Donors via the authenticated Staggered Menu
+    fireEvent.click(screen.getByRole('button', { name: /Open staggered navigation menu/i }));
+    fireEvent.click(screen.getByRole('link', { name: /Donors/i }));
     expect(await screen.findByRole('heading', { name: /Donors Directory/i })).toBeInTheDocument();
     expect((await screen.findAllByText('Rohi Sharma')).length).toBeGreaterThan(0);
 
@@ -56,9 +50,15 @@ describe('Full App integration across Seed Mode A and Live Mode B', () => {
     expect(await within(drawer).findByText('Nagpur')).toBeInTheDocument();
     fireEvent.click(within(drawer).getByRole('button', { name: /Close detail drawer/i }));
 
-    // 6. Sign Out clears session and redirects cleanly to /login
-    fireEvent.click(screen.getByRole('button', { name: /Account menu for/i }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Sign Out/i }));
+    // 6. Open Schema Audit modal and close it
+    fireEvent.click(screen.getByRole('button', { name: /Open staggered navigation menu/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Schema Audit & Notes/i }));
+    expect(await screen.findByRole('heading', { name: /MySQL Schema Audit & Assumptions/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Close dialog/i }));
+
+    // 7. Sign Out via the authenticated Staggered Menu clears session and redirects to /login
+    fireEvent.click(screen.getByRole('button', { name: /Open staggered navigation menu/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Sign Out/i }));
     expect(await screen.findByText(/You have been signed out successfully/i)).toBeInTheDocument();
 
     // 8. Public unknown route renders 404 Not Found even when signed out

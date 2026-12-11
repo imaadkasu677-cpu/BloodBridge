@@ -21,7 +21,7 @@
 }
 
 .rotating-cards-item:focus-visible {
-  outline: 2px solid #D94F70;
+  outline: 2px solid #FF4F87;
   outline-offset: 3px;
 }
 
